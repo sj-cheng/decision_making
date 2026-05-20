@@ -74,14 +74,14 @@ class Param:
 		self.pretty_plot_on = False
 
 		# solver settings 
-		self.number_simulations = 50
+		self.number_simulations = 1000
 		self.search_depth = 100
 		self.C_pw = 2.0							# 每个节点最多能扩展多少个子节点
 		self.alpha_pw = 0.5						# 访问次数增加时，子节点上限增长有多块 
 		self.C_exp = 1.0						# 探索项的权重，越大越倾向于探索
 		self.alpha_exp = 0.25					# 控制探索奖励随 N_parent 增长的速度
-		self.beta_policy = 0.0				# 节点使用策略网络的概率
-		self.beta_value = 0.0				# 使用价值网络的概率
+		self.beta_policy = 0.5				# 节点使用策略网络的概率
+		self.beta_value = 0.5				# 使用价值网络的概率
 		self.vis_on = True
 
 		# paper tree figures are saved separately from the main run PDF
