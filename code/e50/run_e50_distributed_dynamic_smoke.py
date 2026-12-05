@@ -92,7 +92,7 @@ def _safe_executed_prefix(start, positions, local_map):
     return previous, truncated
 
 
-def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cycles=(), rootpuct=False, rootpuct_simulations=20, leaf_value_checkpoint=None, e52=False, e52_checkpoint=None, e52_mode="both", e52_depth=None, e52_budget=256, e52_time_ms=None, e52_nae_strategy='legacy', offline_branch=None, e52_advantage_checkpoint=None, *, geometric_evader_speed=None, evader_minco=False, max_acceleration=None, shared_max_speed=None, evader_hmcts=False, evader_window=8, e53_depth=3, e53_simulations=256, pursuer_structure="local", pursuer_speed_cap=None, decision_hook=None, audit_nae=False, evader_cruise=False, environment_horizon_floor=0, legacy_policy=None, nar_override=None, nae_override=None, waypoint_generator=None, search_experiment=None, evader_factory=None, direct_policy=None):
+def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cycles=(), rootpuct=False, rootpuct_simulations=20, leaf_value_checkpoint=None, e52=False, e52_checkpoint=None, e52_mode="both", e52_depth=None, e52_budget=256, e52_time_ms=None, e52_nae_strategy='legacy', offline_branch=None, e52_advantage_checkpoint=None, *, geometric_evader_speed=None, evader_minco=False, max_acceleration=None, shared_max_speed=None, evader_hmcts=False, evader_window=8, e53_depth=3, e53_simulations=256, pursuer_structure="local", pursuer_speed_cap=None, decision_hook=None, audit_nae=False, evader_cruise=False, environment_horizon_floor=0, legacy_policy=None, nar_override=None, nae_override=None, waypoint_generator=None, search_experiment=None, evader_factory=None, direct_policy=None, team_planner=None):
     if direct_policy is not None and (not e52 or pursuer_structure!='local' or legacy_policy is not None):
         raise ValueError('direct waypoint policy requires local E52 execution')
     if evader_cruise and not evader_hmcts:
@@ -289,6 +289,7 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                     beliefs[aid].weights = np.zeros(0, dtype=float)
             sensor_stats[str(aid)] = dict(visible_targets=int(np.sum(frame.visible)),
                                           belief_particles=int(len(beliefs[aid].particles)),
+                                          visible_ids=np.flatnonzero(frame.visible[0]).tolist(),
                                           camera_state=str(frame.state[0]),
                                           gimbal_yaw=float(frame.gimbal_yaw[0]))
             peer_messages = mailboxes[aid].valid(cycle)
@@ -312,9 +313,12 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                                    velocities[aid].copy() if e52 else np.zeros(2), headings[aid], maps[aid], beliefs[aid],
                                    peer_messages,
                                    None if previous[aid] is None else previous[aid].action,
-                                   acceleration=accelerations[aid].copy() if e52 else None)
+                                   acceleration=accelerations[aid].copy() if e52 else None,
+                                   camera_yaw=float(frame.gimbal_yaw[0]),
+                                   camera_sweep_direction=float(trackers[aid].direction[0]),
+                                   camera_visible_ids=tuple(sensor_stats[str(aid)]["visible_ids"]))
             observations[aid] = obs
-            if not full_joint and legacy_policy is None:
+            if not full_joint and legacy_policy is None and team_planner is None:
                 if search_experiment is not None:
                     search_experiment.begin(controllers[aid], obs, len(captured_targets))
                 if direct_policy is None:
@@ -341,6 +345,11 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
             for controller in controllers.values():
                 controller.last_search = dict(method=legacy_policy.method)
             coordination['mode'] = 'legacy_team'
+        elif team_planner is not None:
+            if getattr(search_experiment, "record_capture_count", False):
+                search_experiment.current_captured = len(captured_targets)
+            world = (boxes, targets[active_e], evader_velocities[active_e]) if pursuer_structure == "joint_global" else None
+            plans, coordination = team_planner(observations, controllers, world)
         elif full_joint:
             from solvers.e54_joint_search import joint_plans
             world = (boxes, targets[active_e], evader_velocities[active_e]) if pursuer_structure == "joint_global" else None
@@ -354,6 +363,9 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                 oracle_targets=targets[active_e] if pursuer_structure == "joint_oracle" else None,
                 mode="oracle" if pursuer_structure == "joint_oracle" else "belief")
             plans = {i: plans_list[i] for i in (0, 1)}
+        after_coordination = getattr(search_experiment, 'after_coordination', None)
+        if after_coordination is not None:
+            after_coordination(cycle, observations, controllers, plans)
         if time_team:
             coordination['team_decision_ms'] = (time.perf_counter() - decision_start)*1000
         if decision_hook is not None:
@@ -401,11 +413,13 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                                             continuous_acceleration=max_acceleration is not None,
                                             start_velocity=velocities[aid] if e52 else None,
                                             start_acceleration=accelerations[aid] if e52 else None)
+            endpoint_segment_collision = bool(track["collision"])
             if e52:
                 from solvers.e52_hmcts import LocalSnapshot
                 track["collision"] = not LocalSnapshot(maps[aid]).path_safe(track["positions"])
                 track["feasible"] = bool(track["feasible"] and not track["collision"])
             minco_records[str(aid)] = dict(feasible=bool(track['feasible']),
+                                           endpoint_segment_collision=endpoint_segment_collision,
                                            collision=bool(track['collision']), duration=plans[aid].duration,
                                            max_speed=float(track['max_speed']),
                                            max_acceleration=float(track['max_acceleration']))

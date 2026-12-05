@@ -64,6 +64,9 @@ class AgentObservation:
     peer_messages: tuple = ()
     previous_prefix: np.ndarray = None
     acceleration: np.ndarray = None
+    camera_yaw: float = 0.
+    camera_sweep_direction: float = 1.
+    camera_visible_ids: tuple = ()
 
     def __post_init__(self):
         if int(self.agent_id) < 0 or int(self.cycle) < 0:

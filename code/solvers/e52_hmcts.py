@@ -341,6 +341,7 @@ class HierarchicalMCTS:
         experiment = getattr(self, "search_experiment", None)
         if experiment is not None:
             experiment.root_ready(root)
+        checkpoints = getattr(experiment, "checkpoints", (32, 64, 96))
         while root.children and simulations < self.high_simulations and (deadline is None or time.perf_counter() < deadline):
             node = root; path = [root]
             while node.children and node.depth < self.depth:
@@ -369,7 +370,7 @@ class HierarchicalMCTS:
                     value = child.reward + self.gamma*value
                 child.visits += 1; child.total += value
             root.visits += 1; simulations += 1
-            if experiment is not None and simulations in (32, 64, 96):
+            if experiment is not None and simulations in checkpoints:
                 if experiment.checkpoint(root, simulations):
                     break
         visited = [c for c in root.children if c.visits]

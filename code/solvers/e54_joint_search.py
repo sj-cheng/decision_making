@@ -88,7 +88,7 @@ def successor(node, moves, controllers):
                      prior=moves[0].prior*moves[1].prior)
 
 
-def joint_plans(observations, controllers, world=None):
+def joint_plans(observations, controllers, world=None, *, team_visits=None):
     config = controllers[0]
     started = time.perf_counter()
     deadline = None if config.time_budget_ms is None else started + 2*config.time_budget_ms/1000
@@ -97,7 +97,7 @@ def joint_plans(observations, controllers, world=None):
         ctrl.midpoint, ctrl.evaluations, ctrl.nae_queries = 50, 0, 0
     children = {}
     levels = [0]*(config.depth+1)
-    for _ in range(config.high_simulations):
+    for _ in range(config.high_simulations if team_visits is None else team_visits):
         if deadline is not None and time.perf_counter() >= deadline:
             break
         path = []

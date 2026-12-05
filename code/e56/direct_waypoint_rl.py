@@ -65,11 +65,11 @@ def extract(case):
 
 
 class ActorCritic(nn.Module):
-    def __init__(self):
+    def __init__(self, capacity=CAPACITY):
         super().__init__()
         self.logstd=nn.Parameter(torch.full((2,),-1.6))
-        if CAPACITY in TRANSFORMERS:
-            width,depth,heads=TRANSFORMERS[CAPACITY]
+        if capacity in TRANSFORMERS:
+            width,depth,heads=TRANSFORMERS[capacity]
             self.sector=nn.Linear(16,width)
             self.context=nn.Linear(22,width)
             self.positions=nn.Parameter(torch.randn(1,17,width)*.02)
@@ -80,7 +80,7 @@ class ActorCritic(nn.Module):
             self.actor=nn.Linear(width,2);self.critic=nn.Linear(width,1)
             return
         c1,c2,width,latent,depth={'base':(32,64,384,256,1),'xl':(96,192,1536,512,3),
-            'xxl':(128,256,2560,1024,4)}[CAPACITY]
+            'xxl':(128,256,2560,1024,4)}[capacity]
         self.lidar=nn.Sequential(nn.Conv1d(1,c1,7,2,3,padding_mode='circular'),nn.SiLU(),
             nn.Conv1d(c1,c2,5,2,2,padding_mode='circular'),nn.SiLU(),nn.AdaptiveAvgPool1d(16))
         layers=[nn.Linear(16*c2+22,width),nn.LayerNorm(width),nn.SiLU()]
@@ -170,7 +170,7 @@ class Direct:
         return LocalPlan(obs.agent_id,obs.pose+delta,delta,val.item(),0,-1,True,2.,True)
 
 
-def episode(task):
+def episode(task, *, return_training_metrics=False):
     mode,iteration,index,case=task
     seed=int(case['seed'])+iteration*113+index if mode=='ppo' else case['seed']
     torch.manual_seed(seed);torch.set_num_threads(1)
@@ -189,8 +189,12 @@ def episode(task):
     for t in reversed(range(len(vals))):
         future=vals[t+1] if t+1<len(vals) else 0
         tail=rewards[t]+.99*future-vals[t]+.99*.95*tail;adv[t]=tail
-    return (np.stack([r[0] for r in data]),np.stack([r[1] for r in data]),
+    batch = (np.stack([r[0] for r in data]),np.stack([r[1] for r in data]),
             np.array([r[2] for r in data]),adv.ravel(),(adv+vals).ravel())
+    if return_training_metrics:
+        return batch, dict(captures=summary['captures'], total_reward=sum(rewards),
+                           collisions=summary['collisions'])
+    return batch
 
 
 def finetune():
