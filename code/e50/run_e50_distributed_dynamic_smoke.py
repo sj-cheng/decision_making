@@ -92,7 +92,18 @@ def _safe_executed_prefix(start, positions, local_map):
     return previous, truncated
 
 
-def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cycles=(), rootpuct=False, rootpuct_simulations=20, leaf_value_checkpoint=None, e52=False, e52_checkpoint=None, e52_mode="both", e52_depth=None, e52_budget=256, e52_time_ms=None, e52_nae_strategy='legacy', offline_branch=None, e52_advantage_checkpoint=None, *, geometric_evader_speed=None, evader_minco=False, max_acceleration=None, shared_max_speed=None, evader_hmcts=False, evader_window=8, e53_depth=3, e53_simulations=256, pursuer_structure="local", pursuer_speed_cap=None, decision_hook=None, audit_nae=False, evader_cruise=False, environment_horizon_floor=0, legacy_policy=None, nar_override=None, nae_override=None, waypoint_generator=None, search_experiment=None, evader_factory=None, direct_policy=None, team_planner=None):
+def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cycles=(), rootpuct=False, rootpuct_simulations=20, leaf_value_checkpoint=None, e52=False, e52_checkpoint=None, e52_mode="both", e52_depth=None, e52_budget=256, e52_time_ms=None, e52_nae_strategy='legacy', offline_branch=None, e52_advantage_checkpoint=None, *, geometric_evader_speed=None, evader_minco=False, max_acceleration=None, shared_max_speed=None, evader_hmcts=False, evader_window=8, e53_depth=3, e53_simulations=256, pursuer_structure="local", pursuer_speed_cap=None, decision_hook=None, audit_nae=False, evader_cruise=False, environment_horizon_floor=0, legacy_policy=None, nar_override=None, nae_override=None, waypoint_generator=None, search_experiment=None, evader_factory=None, direct_policy=None, team_planner=None, strict_zero_comm=False, isolated_planners=None, peer_period=None, peer_filter=None):
+    if peer_filter is not None and peer_period is None:
+        raise ValueError("message filtering requires periodic isolated mode")
+    if peer_period is not None and (type(peer_period) is not int or peer_period < 1 or
+                                    strict_zero_comm or isolated_planners is None):
+        raise ValueError("periodic messages require two isolated planners and a positive period")
+    isolated = strict_zero_comm or peer_period is not None
+    if isolated and (not e52 or not evader_minco or pursuer_structure != "local" or any(
+            v is not None for v in (search_experiment, team_planner, legacy_policy, direct_policy, decision_hook, offline_branch))):
+        raise ValueError("strict mode requires isolated local E52 controllers")
+    if isolated_planners is not None and (not isolated or set(isolated_planners) != {0,1} or isolated_planners[0] is isolated_planners[1]):
+        raise ValueError("separate planner instances required")
     if direct_policy is not None and (not e52 or pursuer_structure!='local' or legacy_policy is not None):
         raise ValueError('direct waypoint policy requires local E52 execution')
     if evader_cruise and not evader_hmcts:
@@ -267,6 +278,7 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
             pursuer_paths = np.repeat(pursuers[None, :, :], samples + 1, axis=0)
             evader_paths = np.repeat(targets[None, :, :], samples + 1, axis=0)
         for aid in (0, 1):
+            local_start = time.perf_counter()
             scan = raycast_scan(pursuers[aid], boxes, frame_id='map', stamp=float(cycle),
                                 num_rays=int(lidar_rays), max_range=10.)
             maps[aid].update(pursuers[aid], scan)
@@ -293,8 +305,17 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                                           camera_state=str(frame.state[0]),
                                           gimbal_yaw=float(frame.gimbal_yaw[0]))
             peer_messages = mailboxes[aid].valid(cycle)
+            if peer_filter is not None:
+                # Split reports entering the belief from motion metadata visible to the planner.
+                reports_in, peer_messages = peer_filter(aid, cycle, beliefs[aid], peer_messages)
+            else:
+                reports_in = peer_messages
             if e52:
-                beliefs[aid].merge(peer_messages, float(cycle))
+                if peer_period is not None:
+                    for message in reports_in:
+                        for tid in message.captured:
+                            beliefs[aid].capture(tid)
+                beliefs[aid].merge(reports_in, float(cycle))
             else:
                 shared_particles = [np.asarray(m.beliefs, float).reshape(-1, 2)
                                     for m in peer_messages
@@ -316,9 +337,19 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                                    acceleration=accelerations[aid].copy() if e52 else None,
                                    camera_yaw=float(frame.gimbal_yaw[0]),
                                    camera_sweep_direction=float(trackers[aid].direction[0]),
-                                   camera_visible_ids=tuple(sensor_stats[str(aid)]["visible_ids"]))
+                                   camera_visible_ids=tuple(sensor_stats[str(aid)]["visible_ids"]), lidar_scan=scan)
             observations[aid] = obs
-            if not full_joint and legacy_policy is None and team_planner is None:
+            if strict_zero_comm:
+                if peer_messages or any(t.source != aid for t in obs.belief.tracks.values()):
+                    raise RuntimeError("foreign information in local observation")
+            if isolated:
+                sensor_stats[str(aid)]['local_captures'] = sorted(obs.belief.captured)
+            if isolated_planners is not None:
+                planner = isolated_planners[aid]
+                planner.driver.current_captured = len(obs.belief.captured)
+                picks, _ = planner({aid: obs}, {aid: controllers[aid]}, None)
+                plans[aid] = picks[aid]
+            elif not full_joint and legacy_policy is None and team_planner is None:
                 if search_experiment is not None:
                     search_experiment.begin(controllers[aid], obs, len(captured_targets))
                 if direct_policy is None:
@@ -328,6 +359,7 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                     plans[aid] = direct_policy.act(obs, scan, len(captured_targets))
                     controllers[aid].last_search = dict(root=[], simulations=0, evaluations=0,
                         elapsed_ms=(time.perf_counter()-started)*1000)
+            sensor_stats[str(aid)]['local_decision_ms'] = (time.perf_counter()-local_start)*1000
             if offline_branch is not None:
                 distances = np.linalg.norm(obs.belief.particles - obs.pose, axis=1)
                 sensor_stats[str(aid)]['nearest_belief'] = float(min(distances)) if len(distances) else None
@@ -381,7 +413,12 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                  (opponent.calls, opponent.get_rng_state(env)) if opponent else None),
             )
         for aid in (0, 1):
+            message_start = time.perf_counter()
             plan = plans[aid]
+            if strict_zero_comm or (peer_period and cycle % peer_period):
+                previous[aid] = plan
+                sensor_stats[str(aid)]['message_ms'] = 0.
+                continue
             seq[aid] += 1
             # Send a bounded recent support set.  A long-lived trajectory of
             # stale reports is not a current target belief and would make the
@@ -398,12 +435,15 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                                        for point in recent_particles.tolist())
             bus.publish(make_peer_message(aid, seq[aid], cycle, float(cycle),
                                           pursuers[aid], velocities[aid] if e52 else np.zeros(2), headings[aid],
-                                          beliefs=belief_payload, intent=plan.endpoint,
+                                          beliefs=belief_payload, intent=plan.endpoint, ttl=4 if peer_period else 2,
+                                          captured=tuple(sorted(beliefs[aid].captured)) if peer_period else (),
                                           map_delta=tuple(tuple(float(v) for v in point) for point in maps[aid].free_space_endpoints(max_candidates=4)) if e52 else ()))
             previous[aid] = plan
+            sensor_stats[str(aid)]['message_ms'] = (time.perf_counter()-message_start)*1000
         # Execute only the first second of each two-second MINCO plan.
         for aid in (0, 1):
             if not active_p[aid]: continue
+            executor_start = time.perf_counter()
             incoming_speed = float(np.linalg.norm(velocities[aid]))
             track = evaluate_minco_endpoint(pursuers[aid], plans[aid].endpoint,
                                             duration=plans[aid].duration, sample_dt=.02, max_speed=pursuer_max_speed,
@@ -484,6 +524,7 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                 headings[aid] = float(math.atan2(displacement[1], displacement[0]))
             pursuers[aid] = executed
             prefix_truncations += int(truncated)
+            minco_records[str(aid)]['executor_ms'] = (time.perf_counter()-executor_start)*1000
         if opponent is not None:
             if not evader_minco:
                 np.asarray(state).reshape(-1, 1)[4:8, 0] = pursuers.ravel()
@@ -550,7 +591,8 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
                             record[key] = record[key][:event['sample'] + 1]
                         evader_executor.tail.pop(tid, None)
                     captures.append(capture)
-                    for belief in beliefs:
+                    informed = (beliefs[capture['pursuer']],) if isolated else beliefs
+                    for belief in informed:
                         if e52: belief.capture(tid)
                         else:
                             belief.particles = np.zeros((0, 2), dtype=float)
@@ -637,7 +679,7 @@ def run(case_path, output, cycles=20, lidar_rays=256, seed=17, delay=0, drop_cyc
         publish_progress(cycle+1)
         if len(captured_targets) == len(targets):
             break
-    result = dict(stage='e50_distributed_dynamic_smoke', case=str(case_path), cycles=len(logs), requested_cycles=int(cycles),
+    result = dict(stage='e50_distributed_dynamic_smoke', strict_zero_comm=bool(strict_zero_comm), peer_period=peer_period, case=str(case_path), cycles=len(logs), requested_cycles=int(cycles),
                   e52_nae_strategy=e52_nae_strategy,
                   e52_advantage_checkpoint=str(e52_advantage_checkpoint) if e52_advantage_checkpoint else None,
                   terminal=bool(len(captured_targets)==len(targets)),

@@ -3,6 +3,7 @@ import argparse
 import copy
 import json
 import math
+import time
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -334,13 +335,21 @@ class ForecastPlanner:
         weights=logp[0].exp()[:,None]*torch.tensor([.4,.15,.15,.15,.15])[None]
         return samples.reshape(-1,4,2).numpy(),weights.flatten().numpy(),age
 
+    def observation_scan(self, obs):
+        return raycast_scan(obs.pose,self.sensor_boxes,stamp=float(obs.cycle),num_rays=256,max_range=10.)
+
+    def visible_from(self, local_map, origin, targets):
+        return np.array([local_map.segment_safe(origin, point) for point in targets])
+
     def view_bonus(self, root, child, tid, points, weights, age):
         return 0.
 
     def __call__(self,observations,controllers,world):
         states={}
+        elapsed={}
         for i,obs in observations.items():
-            scan=raycast_scan(obs.pose,self.sensor_boxes,stamp=float(obs.cycle),num_rays=256,max_range=10.)
+            start=time.perf_counter()
+            scan=self.observation_scan(obs)
             self.memory[i].add(local_input(obs,scan,self.driver.current_captured),obs.cycle,obs.belief.captured)
             belief=copy.deepcopy(obs.belief)
             from solvers.e52_belief import TargetTrack
@@ -348,8 +357,10 @@ class ForecastPlanner:
             for tid,(position,velocity,stamp) in self.memory[i].tracks.items():
                 belief.tracks[tid]=TargetTrack(tid,position.copy(),velocity.copy(),np.eye(2)*.04,stamp,1.,i)
             states[i]=replace(obs,belief=belief)
+            elapsed[i]=time.perf_counter()-start
         plans=[];searches=[];audit=[]
         for i,obs in states.items():
+            start=time.perf_counter()
             ctrl=controllers[i]
             ctrl.midpoint=50;ctrl.evaluations=0;ctrl.nae_queries=0
             root=Node(replace(obs,local_map=LocalSnapshot(obs.local_map)))
@@ -367,8 +378,8 @@ class ForecastPlanner:
                     for tid,points,weights,age in forecasts:
                         prior_distance=np.linalg.norm(points[:,0]-obs.pose,axis=1)
                         future_distance=np.linalg.norm(points[:,1]-child.obs.pose,axis=1)
-                        visible=np.array([root.obs.local_map.segment_safe(child.obs.pose,p) for p in points[:,1]])
-                        old_visible=np.array([root.obs.local_map.segment_safe(obs.pose,p) for p in points[:,0]])
+                        visible=self.visible_from(root.obs.local_map,child.obs.pose,points[:,1])
+                        old_visible=self.visible_from(root.obs.local_map,obs.pose,points[:,0])
                         # Geometric reward units retained, with expectations over possible target positions.
                         reward=prior_distance-future_distance+4*(future_distance<1.)*visible
                         reward+=.5*(visible & ~old_visible)
@@ -381,6 +392,9 @@ class ForecastPlanner:
                 rows.append(dict(endpoint=child.endpoint.tolist(),value=float(value),visits=1,
                                  duration=child.duration,pass_through=bool(child.pass_through)))
             if rows:
+                score_feasible = getattr(self, "score_feasible", None)
+                if score_feasible is not None:
+                    score_feasible(root, rows)
                 j=max(range(len(rows)),key=lambda k:rows[k]["value"])
                 child=root.children[j]
                 plan=LocalPlan(i,child.endpoint,child.endpoint-obs.pose,rows[j]["value"],1,j,True,child.duration,child.pass_through)
@@ -389,9 +403,16 @@ class ForecastPlanner:
             plans.append(plan);searches.append(dict(root=rows))
             ctrl.last_search=dict(root=rows,evaluations=ctrl.evaluations,simulations=0)
             audit.append(dict(tracks=len(forecasts),old_tracks=int(sum(a>5 for _,_,_,a in forecasts))))
-        coordinated,stats=geometry.coordinate(plans,searches,[states[i].belief for i in range(2)])
+            elapsed[i]+=time.perf_counter()-start
+        start=time.perf_counter()
+        if getattr(self, 'independent_actions', False) or getattr(self, 'local_only', False):
+            coordinated,stats=plans,dict(mode='local',changed=False)
+        else:
+            coordinated,stats=geometry.coordinate(plans,searches,[states[i].belief for i in range(2)])
+        coordination=time.perf_counter()-start
+        stats["agent_planning_ms"]={str(i):1000*(seconds+coordination) for i,seconds in elapsed.items()}
         self.history.append(audit)
-        return dict(enumerate(coordinated)),stats
+        return dict(zip(states, coordinated)),stats
 
 
 def evaluation(task):

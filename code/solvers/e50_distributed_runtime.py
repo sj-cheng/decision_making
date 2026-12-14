@@ -34,6 +34,7 @@ class PeerMessage:
     beliefs: tuple = ()
     map_delta: tuple = ()
     intent: np.ndarray = None
+    captured: tuple = ()
 
     def __post_init__(self):
         if int(self.sender_id) < 0 or int(self.seq) < 0 or int(self.cycle) < 0:
@@ -67,6 +68,7 @@ class AgentObservation:
     camera_yaw: float = 0.
     camera_sweep_direction: float = 1.
     camera_visible_ids: tuple = ()
+    lidar_scan: object = None
 
     def __post_init__(self):
         if int(self.agent_id) < 0 or int(self.cycle) < 0:
@@ -264,10 +266,10 @@ class DistributedEpisodeRunner:
 
 
 def make_peer_message(agent_id, seq, cycle, timestamp, pose, velocity, heading,
-                      *, beliefs=(), map_delta=(), intent=None, ttl=2, active=True):
+                      *, beliefs=(), map_delta=(), intent=None, ttl=2, active=True, captured=()):
     return PeerMessage(int(agent_id), int(seq), int(cycle), float(timestamp), int(ttl),
                        pose, velocity, float(heading), bool(active), tuple(beliefs),
-                       tuple(map_delta), intent)
+                       tuple(map_delta), intent, tuple(captured))
 
 
 def make_local_geometry_mcts(*, value_net=None, simulations=32, seed=0,
