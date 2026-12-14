@@ -10,9 +10,11 @@ def load(folder,cs):
 
 def stats(rows,ref,other):
     def score(data):return np.asarray([int(r['captures']==2) for r in data])
-    result=dict(n=len(rows),double=int(score(rows).sum()),first=sum(int(r['captures']>0) for r in rows),
+    # Timing from another CPU cannot be pooled with the main deployment timing.
+    local=[r['latency'] for r in rows if r.get('host')!='secondary']
+    result=dict(n=len(rows),secondary_n=len(rows)-len(local),double=int(score(rows).sum()),first=sum(int(r['captures']>0) for r in rows),
                 collisions=int(sum(r['collisions'] for r in rows)),
-                p95=float(np.percentile(np.concatenate([r['latency'] for r in rows]),95)))
+                p95=float(np.percentile(np.concatenate(local),95)) if local else None)
     for k,v in [('set8_p2',ref),('set8_p0',other)]:
         delta=score(rows)-score(v)
         means=np.asarray([delta[[r['layout']==l for r in rows]].mean() for l in range(20)])

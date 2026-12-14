@@ -42,3 +42,24 @@
 - D 复用 E79 三个演员的原始通信成绩，另测关通信。新增同预算微调对照、门控、注意力、时序、双分支、丢包延迟增强、预测辅助共 7 种。训练不输入直接几何评分。门控和丢包增强仅针对显式队友运动字段，历史里已经融合的信念和几何候选仍保留信息，不可当作完全断通信。每组 3 个种子，每种子 200 个起点。
 - E 组等 sim_complete、B/C/D ready 及输出核验通过后执行。E1 为原始 GRU 继续模仿学习；E2、E3 复用 E79 的 6 轮普通 PPO 和集中价值基线 PPO；E4 为队友动作条件基线；E5 为反事实基线 PPO；E6 为带预测分支的 D 演员、C 注意力预测辅助和团队价值联合更新。E7、E8 从 E2、E3 检查点继续训练；E9 为 GRU 集中价值；E10 为 Transformer 演员加集中价值；E11 为 PPO 和模仿联合损失；E12 为基于实测回报拟合 Q 的 COMA 变体。E4–6 共 6 轮，E7–12 共 24 轮，每轮 48 局，每个方法 3 种子，保存每轮检查点，最终每种子评测 200 局。E5、E6、E12 仅在 B 贡献模型的验证增益为正并且条件排序优于几何时使用其初值，否则从当轮轨迹拟合。
 - 复用的 200 个开局供开发对比。新地图盲测、单独部署计时、额外未来扰动采样等是后续决策项，本轮不混入开发组。
+
+## Titan 分机评测
+
+本轮从提交 27a9351 打包。Titan 使用独立的 Conda 环境 e80（Linux x86_64，Python 3.11，CPU PyTorch）。依赖见 E80_titan.yml。主机保留训练、单步干预、E 阶段调度和统计。分机从 D 组测试队尾逆序取任务，同起点按 21 个策略连续排列。主机从队首执行，临近相遇时分机停止领新任务。本机启动时检查已有结果。分机完成后通过 SSH 传回，主机校验包指纹、策略、起点、地图及基本字段，用原子硬链接写入。重复结果不覆盖，断线后未回收的局仍能由主机完成。分机的 host 字段为 secondary，延迟单列。不同 CPU 和数值库可能令候选排序变化，即便短局检查一致，也应报告机器分组，勿将结果视为逐位复现。
+
+下列命令在主机的 code/e56 执行。运行包包含忽略目录里的预训练模型、地图、冻结估计器和 Python 原生扩展，需从有这些文件的主机打包。仅向受信任的计算节点传输。host 为已授权的 SSH 登录地址。首次部署时在 Titan 用 conda env create -f E80_titan.yml 创建环境，在其主目录下的 e80-peer-run1 运行。主机需预先核对 SSH 主机指纹并存入 ~/.ssh/e80_known_hosts。
+
+```bash
+python e80_peer.py pack "$bundle"
+rsync -az -e "ssh -o UserKnownHostsFile=$HOME/.ssh/e80_known_hosts" "$bundle/" "$host:e80-peer-run1/"
+ssh -o UserKnownHostsFile="$HOME/.ssh/e80_known_hosts" "$host" 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate e80 && cd ~/e80-peer-run1 && python code/e56/e80_peer.py smoke'
+python e80_dispatch.py "$host" "$bundle" --workers 48
+```
+
+当前任务已在主机 tmux 的 train 会话中启动。E80-titan 负责调度，E80-archive 负责归档。不要重复启动。分机只运行计算，不需要 GitHub 凭据。e80_publish.py 将已验证的分机记录按批压缩到独立分支 results/e80-titan。该分支用于保存本次运行结果，归档器在原主机上断点恢复，不强制改写分支。主机实时接收结果，无须合并分支。需要单独查看归档时可执行以下命令。
+
+```bash
+git fetch origin results/e80-titan
+git show FETCH_HEAD:index.json
+git show FETCH_HEAD:batch_00000.jsonl.gz | gzip -dc | head -1
+```

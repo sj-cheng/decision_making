@@ -1,0 +1,15 @@
+name: e80
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11.9
+  - pip
+  - pip:
+      - https://download-r2.pytorch.org/whl/cpu/torch-2.10.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=b7cb1ec66cefb90fd7b676eac72cfda3b8d4e4d0cacd7a531963bc2e0a9710ab
+      - numpy==2.2.6
+      - scipy==1.17.1
+      - numba==0.61.2
+      - matplotlib==3.10.8
+      - PyPDF2==3.0.1
+      - tqdm==4.67.3
