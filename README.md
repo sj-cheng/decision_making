@@ -1,3 +1,3 @@
-# E80 Titan results
+# Experiment results
 
-Only secondary-host D trials are included. Group by arm and case. Do not pool latency with other hardware. Each batch is gzip-compressed JSON Lines.
+Each experiment and worker has its own directory, e.g. E80/titan/. Each index.json maps an arm and case to a compressed JSON Lines batch. Compare latency only within the same hardware.
