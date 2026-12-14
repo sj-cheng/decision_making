@@ -1,4 +1,4 @@
-name: e80
+name: decision-making
 channels:
   - conda-forge
   - nodefaults

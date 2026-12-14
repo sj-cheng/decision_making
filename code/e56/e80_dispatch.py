@@ -37,7 +37,7 @@ def dispatch(args):
     signature=digest(Path(args.bundle)/'peer.json')
     command=['ssh','-o','BatchMode=yes','-o','ServerAliveInterval=20','-o','ServerAliveCountMax=3',
              '-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile='+args.known_hosts,args.host,
-             'cd ~/e80-peer-run1 && source ~/miniconda3/etc/profile.d/conda.sh && conda activate e80 && export PYTHONNOUSERSITE=1 '
+             'cd ~/e80-peer-run1 && source ~/miniconda3/etc/profile.d/conda.sh && conda activate decision-making && export PYTHONNOUSERSITE=1 '
              'OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 && '
              'exec nice -n 5 python -u code/e56/e80_peer.py serve '+str(args.workers)]
     tasks=[(arm,c['case']) for c in cs for arm in arms]
