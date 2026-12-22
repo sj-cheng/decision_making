@@ -26,7 +26,7 @@ def publish(remote,source,folder):
     index=target/'index.json'
     sent=json.loads(index.read_text()) if index.exists() else {}
     update=[]
-    for p in sorted((source/'results').glob('*/*.json')):
+    for p in sorted(source.glob('results/*/*.json')) + sorted(source.glob('E/results/*/*.json')):
         key=p.parent.name+'/'+p.name
         if key in sent:continue
         row=json.loads(p.read_text())
@@ -61,17 +61,27 @@ if __name__=='__main__':
     parser.add_argument('experiment')
     parser.add_argument('--worker',default='titan')
     parser.add_argument('--watch',action='store_true')
+    parser.add_argument('--complete',type=Path,required=True,help='final completion marker relative to source')
     args=parser.parse_args()
     if not all(re.fullmatch('[a-zA-Z0-9_-]+',s) for s in (args.experiment,args.worker)):
         parser.error('invalid experiment or worker')
     folder=Path(args.experiment)/args.worker
+    if args.complete.is_absolute() or '..' in args.complete.parts:
+        parser.error('completion marker must be inside the experiment directory')
+    if args.experiment=='E80' and args.complete!=Path('E/complete.json'):
+        parser.error('E80 publication requires completion of E1 through E12')
+    marker=args.source/args.complete
+    if not marker.is_file():
+        if not args.watch:parser.error(f'experiment unfinished: {marker}')
+        print('waiting for final completion',marker,flush=True)
+        while not marker.is_file():
+            time.sleep(60)
     while True:
         try:
-            finished=any((args.source/p).is_file() for p in ('dispatch_done.json','sim_complete.json'))
             with (repo.parent/'publish.lock').open('a') as lock:
                 fcntl.flock(lock,fcntl.LOCK_EX)
                 publish(args.remote,args.source,folder)
-            if finished or not args.watch:break
+            break
         except (sp.SubprocessError,OSError) as exc:
             if not args.watch:raise
             print('retry',exc,flush=True)

@@ -1,4 +1,5 @@
 """E79 simulation protocol. One controller per car, no joint action arbitration."""
+import os
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -43,7 +44,8 @@ def run(c,period,controllers,cycles=80):
     cfg=e.base.settings()
     cfg.update(cycles=cycles,pursuer_structure='local',search_experiment=None,
                isolated_planners=controllers,strict_zero_comm=period==0,peer_period=period or None)
-    with TemporaryDirectory(dir=e.OUT/'scratch') as tmp:
+    # Only per-cycle scratch traces go here. The caller persists the final result separately.
+    with TemporaryDirectory(dir=os.environ.get('DM_SIM_SCRATCH', e.OUT/'scratch')) as tmp:
         tr=e.base.geometry.old.play_with_opponent(c,Path(tmp),**cfg)
     assert tr['strict_zero_comm']==(period==0) and tr['peer_period']==(period or None)
     assert tr['terminal'] or len(tr['logs'])==cycles

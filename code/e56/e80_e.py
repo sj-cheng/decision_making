@@ -5,6 +5,11 @@ import fcntl
 import time
 import subprocess
 from concurrent.futures import ProcessPoolExecutor,as_completed
+# Only update subprocesses need CUDA. Keep the simulation pool on CPU PyTorch.
+cuda_lib=os.path.join(sys.prefix,'lib','decision-making-cu128')
+if sys.argv[1:2]==['update'] and os.path.isdir(cuda_lib):
+    sys.path.insert(0,cuda_lib)
+
 from torch import nn
 from torch.nn import functional as F
 
@@ -16,6 +21,17 @@ import e79_rl as old
 
 ROOT=OUT/'E'
 MODES=range(1,13)
+# E1 already has its immutable initial weights. E7/8 resume at E79 round 6.
+TITAN=frozenset((1,7,8))
+LEADER=frozenset(MODES)-TITAN
+IS_TITAN=(OUT/'titan.node').is_file()
+OWNED=TITAN if IS_TITAN else LEADER
+
+
+def require_owner(method):
+    if method not in OWNED:
+        raise RuntimeError(f'E{method} belongs to the other node')
+
 CF=(5,6,12)
 REUSE={2:'local',3:'team',7:'local',8:'team'}
 
@@ -66,6 +82,7 @@ def archive(method,s,k,c):
 
 def rollout(task):
     method,s,k,c=task
+    require_owner(method)
     path=archive(method,s,k,c)
     if path.exists():return
     ps=planners(c,method,s,k-1,True)
@@ -83,6 +100,7 @@ def eval_folder(method,s):
 
 def evaluate(task):
     method,s,c=task
+    require_owner(method)
     path=eval_folder(method,s)/(c['case']+'.json')
     if path.exists():return
     assert method not in (2,3)
@@ -90,7 +108,8 @@ def evaluate(task):
     latency=[r['sensor_stats'][i]['local_decision_ms']+r['sensor_stats'][i]['message_ms']+v['executor_ms']
              for r in tr['logs'] for i,v in r['minco'].items()]
     assert np.isfinite(latency).all()
-    e.save(path,dict(case=c['case'],layout=c['layout'],latency=latency,**e.base.geometry.outcome(tr)))
+    e.save(path,dict(case=c['case'],layout=c['layout'],latency=latency,
+                     arm=f'E{method}_{s}',host='secondary' if IS_TITAN else 'primary',**e.base.geometry.outcome(tr)))
 
 
 class HistoryValue(nn.Module):
@@ -123,7 +142,8 @@ def paired(h,x,j,r,method):
 
 def fit(method,s,k,arrays,dev,check=False):
     torch.manual_seed(s+k)
-    net=actor(method,s,k-1).to(dev)
+    # Rollouts use eval mode. cuDNN recurrent layers need a training forward for backward.
+    net=actor(method,s,k-1).to(dev).train()
     value=critic(method).to(dev)
     if k>1:value.load_state_dict(load(ckpt(method,s,k-1))['critic'])
     elif method in CF and not check:
@@ -193,7 +213,7 @@ def fit(method,s,k,arrays,dev,check=False):
             if not check:po.step()
     if not check:
         e.chunks.atomic(dict(actor=net.state_dict(),critic=value.state_dict()),ckpt(method,s,k))
-        e.save(ROOT/'updates'/f'E{method}_{s}_{k}.json',dict(episodes=48,decisions=len(valid),loss=float(loss.detach())))
+        e.save(ROOT/'updates'/f'E{method}_{s}_{k}.json',dict(episodes=48,decisions=len(valid),device=dev,loss=float(loss.detach())))
 
 
 def samples(method,s,k,limit=None):
@@ -208,6 +228,7 @@ def samples(method,s,k,limit=None):
 def pretrain(dev):
     h,x,n,t,_=a.data(e.camp.fit.TRAIN,dev)
     for method in (1,10):
+        if method not in OWNED:continue
         for s in SEEDS:
             path=ckpt(method,s,0)
             if path.exists():continue
@@ -229,8 +250,11 @@ def methods(k):
 def updates(k,dev):
     if k==0:return pretrain(dev)
     for i in methods(k):
+        if i not in OWNED:continue
         for s in SEEDS:
-            if not ckpt(i,s,k).exists():fit(i,s,k,samples(i,s,k),dev)
+            if ckpt(i,s,k).exists():continue
+            print(f'round {k}: updating E{i} seed {s}',flush=True)
+            fit(i,s,k,samples(i,s,k),dev)
 
 
 def batch(pool,fn,jobs,name):
@@ -243,7 +267,7 @@ def batch(pool,fn,jobs,name):
             for other in futures:other.cancel()
             raise
         if n==len(jobs) or n%30==0:
-            e.save(ROOT/'status'/(name+'.json'),dict(done=n,total=len(jobs)))
+            e.save(ROOT/'status'/(('titan-' if IS_TITAN else '')+name+'.json'),dict(done=n,total=len(jobs)))
 
 
 def update_process(k):
@@ -251,38 +275,67 @@ def update_process(k):
 
 
 def start():
-    from e80_report import load as records,stats
     (ROOT/'checkpoints').mkdir(parents=True,exist_ok=True)
+    (e.OUT/'scratch').mkdir(parents=True,exist_ok=True)
     for s in SEEDS:
         for i in (2,3):assert ckpt(i,s,6).exists()
-    update_process(0)
+    if not all(ckpt(1,s,0).exists() for s in SEEDS):
+        raise RuntimeError('missing E1 pretrained weights')
+    if not IS_TITAN and any(not ckpt(10,s,0).exists() for s in SEEDS):
+        update_process(0)
     cs=m.cases('test')
-    p0,p2=[records(m.OUT/'results'/f'set8_p{n}',cs) for n in (0,2)]
-    with ProcessPoolExecutor(len(os.sched_getaffinity(0))) as pool:
+    workers=min(48 if IS_TITAN else 96,len(os.sched_getaffinity(0)))
+    print('owned',sorted(OWNED),'workers',workers,flush=True)
+    with ProcessPoolExecutor(workers) as pool:
         for k in range(1,25):
-            pending=[(i,s) for i in methods(k) for s in SEEDS if not ckpt(i,s,k).exists()]
+            pending=[(i,s) for i in methods(k) if i in OWNED for s in SEEDS if not ckpt(i,s,k).exists()]
             if pending:
                 batch(pool,rollout,[(i,s,k,c) for c in old.starts(k) for i,s in pending
                                     if not archive(i,s,k,c).exists()],f'round{k}')
                 update_process(k)
             if k in (6,24):
                 arms=range(1,7) if k==6 else range(7,13)
-                batch(pool,evaluate,[(i,s,c) for c in cs for i in arms for s in SEEDS
-                                     if not (eval_folder(i,s)/(c['case']+'.json')).exists()],f'test{k}')
-                e.save(ROOT/f'report{k}.json',{f'E{i}_{s}':stats(records(eval_folder(i,s),cs),p2,p0)
-                                             for i in arms for s in SEEDS})
+                batch(pool,evaluate,[(i,s,c) for c in cs for i in arms if i in OWNED and i not in (2,3)
+                                     for s in SEEDS if not (eval_folder(i,s)/(c['case']+'.json')).exists()],f'test{k}')
+                e.save(ROOT/f'{"titan" if IS_TITAN else "leader"}{k}.json',dict(owned=sorted(OWNED)))
+    if not IS_TITAN:
+        finalize()
+
+
+def finalize():
+    from e80_report import load as records,stats
+    cs=m.cases('test')
+    p0,p2=[records(m.OUT/'results'/f'set8_p{n}',cs) for n in (0,2)]
+    for k,arms in [(6,range(1,7)),(24,range(7,13))]:
+        while not (ROOT/f'verified{k}.json').is_file():time.sleep(30)
+        report={}
+        for i in arms:
+            for s in SEEDS:
+                rows=records(eval_folder(i,s),cs)
+                tag=f'E{i}_{s}'
+                if i not in (2,3):
+                    peer=set()
+                    if i>=9 and (ROOT/'split24.json').exists():
+                        peer=set(e.read(ROOT/'split24.json')['peer'])
+                        if len(peer)!=68 or not (ROOT/'verifiedSplit24.json').exists():
+                            raise ValueError('incomplete split evaluation')
+                    if any(r.get('host')!=('secondary' if i in TITAN or r['case'] in peer else 'primary')
+                           or r.get('arm')!=tag for r in rows):
+                        raise ValueError(f'wrong evaluation source for {tag}')
+                report[tag]=stats(rows,p2,p0)
+        e.save(ROOT/f'report{k}.json',report)
     e.save(ROOT/'complete.json',dict(arms=12,seeds=list(SEEDS)))
 
 
 def gate():
-    from e80_report import summarize
-    needed=[OUT/'sim_complete.json']+[OUT/k/'ready.json' for k in 'BCD']
-    print('waiting for ABCD',flush=True)
-    while not all(p.is_file() for p in needed):time.sleep(60)
-    with (OUT/'cpu.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    if not (OUT/'ABCD.json').is_file():
+        if IS_TITAN:raise RuntimeError('copy audited ABCD.json from leader first')
+        from e80_report import summarize
+        needed=[OUT/'sim_complete.json']+[OUT/k/'ready.json' for k in 'BCD']
+        while not all(p.is_file() for p in needed):time.sleep(60)
         summarize()
-        print('ABCD audited',flush=True)
+    with (OUT/'cpu.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         start()
 
 
@@ -295,5 +348,9 @@ if __name__=='__main__':
     elif sys.argv[1]=='update':
         assert (OUT/'ABCD.json').is_file()
         k=int(sys.argv[2])
-        try:updates(k,device())
-        except torch.cuda.OutOfMemoryError:updates(k,'cpu')
+        dev=device() if torch.version.cuda else 'cpu'
+        print('training backend',torch.__version__,dev,flush=True)
+        try:updates(k,dev)
+        except torch.cuda.OutOfMemoryError:
+            print('GPU out of memory, resuming unfinished updates on CPU',flush=True)
+            updates(k,'cpu')

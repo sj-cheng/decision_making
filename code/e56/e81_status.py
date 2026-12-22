@@ -1,0 +1,18 @@
+"""Local E81 progress from durable outputs; no torch import."""
+import json
+from e80_peer import BASE,OUT as E80
+root=BASE/'e81/learned_hmcts32'
+titan=(E80/'titan.node').exists()
+for g in ('CFGH' if titan else 'ABCDEFGH'):
+    folder=root/g
+    if not folder.exists():continue
+    choice=folder/'selected.json'
+    state='training'
+    if choice.exists():
+        r=json.loads(choice.read_text())
+        state=r['versions'][r['index']]
+    if g=='B':
+        state=f"rollouts={len(list(folder.glob('samples/*/*.npz')))}/1728, updates={len(list(folder.glob('updates/*.json')))}/36"
+    tags=['E8' if g=='B' else g]
+    count=[len(list((folder/'results'/f'{tags[0]}_{s}').glob('*.json'))) for s in (771,772,773)]
+    print(g,state,'tests',count,'/ 3 x 200','done' if (folder/'done.json').exists() else '')

@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+base=$(realpath ../../current/E*/e56_1000*/e84/learned_hmcts32)
+if [[ $base == /data1/* ]];then env=decision-making;else env=dm_env_py311;fi
+export PATH=$HOME/miniconda3/envs/$env/bin:$PATH PYTHONNOUSERSITE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OMP_NUM_THREADS=1 DM_SIM_SCRATCH=/dev/shm
+out=${base/e84/e85}
+mkdir -p "$out/logs"
+name=$1; cpus=$2;shift 2
+case "${1##*/}" in
+    e85_data.py|e85_rl.py|e85_eval.py|e85_dispatch.py|e84_train.py)
+        export E85_FAST_CPU=${E85_FAST_CPU:-1} ;;
+esac
+exec taskset -c "$cpus" python -u "$@" >>"$out/logs/$name.log" 2>&1

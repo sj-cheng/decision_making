@@ -45,27 +45,42 @@
 
 ## Titan 分机评测
 
-本轮从提交 27a9351 打包。Titan 使用独立的 Conda 环境 decision-making（Linux x86_64，Python 3.11，CPU PyTorch）。依赖见 environment-titan.yml。主机保留训练、单步干预、E 阶段调度和统计。分机从 D 组测试队尾逆序取任务，同起点按 21 个策略连续排列。主机从队首执行，临近相遇时分机停止领新任务。本机启动时检查已有结果。分机完成后通过 SSH 传回，主机校验包指纹、策略、起点、地图及基本字段，用原子硬链接写入。重复结果不覆盖，断线后未回收的局仍能由主机完成。分机的 host 字段为 secondary，延迟单列。不同 CPU 和数值库可能令候选排序变化，即便短局检查一致，也应报告机器分组，勿将结果视为逐位复现。
+Titan 原仓库使用 dev_base，运行依赖来自提交 27a9351 的包，迁移时核对代码差异并更新清单。部署前确认两机代码与打包提交一致。Titan 使用独立的 Conda 环境 decision-making（Linux x86_64，Python 3.11，CPU PyTorch）。依赖见 environment-titan.yml。主机保留训练、单步干预、E 阶段调度和统计。分机从 D 组测试队尾逆序取任务，同起点按 21 个策略连续排列。主机从队首执行，临近相遇时分机停止领新任务。本机启动时检查已有结果。分机完成后通过 SSH 传回，主机校验包指纹、策略、起点、地图及基本字段，用原子硬链接写入。重复结果不覆盖，断线后未回收的局仍能由主机完成。分机的 host 字段为 secondary，延迟单列。不同 CPU 和数值库可能令候选排序变化，即便短局检查一致，也应报告机器分组，勿将结果视为逐位复现。
 
-下列命令在主机的 code/e56 执行。运行包包含忽略目录里的预训练模型、地图、冻结估计器和 Python 原生扩展，需从有这些文件的主机打包。仅向受信任的计算节点传输。host 为已授权的 SSH 登录地址。首次部署时在 Titan 用 conda env create -f environment-titan.yml 创建环境，在其主目录下的 e80-peer-run1 运行。主机需预先核对 SSH 主机指纹并存入 ~/.ssh/e80_known_hosts。
+下列命令在主机的 code/e56 执行。运行包包含忽略目录里的预训练模型、地图、冻结估计器和 Python 原生扩展，需从有这些文件的主机打包。仅向受信任的计算节点传输。host 为已授权的 SSH 登录地址。首次部署时在 Titan 用 conda env create -f environment-titan.yml 创建环境，在 /data1/sjc/decision_making 运行。主机需预先核对 SSH 主机指纹并存入 ~/.ssh/e80_known_hosts。
 
 ```bash
 python e80_peer.py pack "$bundle"
-rsync -az -e "ssh -o UserKnownHostsFile=$HOME/.ssh/e80_known_hosts" "$bundle/" "$host:e80-peer-run1/"
-ssh -o UserKnownHostsFile="$HOME/.ssh/e80_known_hosts" "$host" 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate decision-making && cd ~/e80-peer-run1 && python code/e56/e80_peer.py smoke'
+rsync -az -e "ssh -o UserKnownHostsFile=$HOME/.ssh/e80_known_hosts" --include=/peer.json --include=/current/ --include="/current/***" --include=/code/ --include=/code/cpp/ --include="/code/cpp/build/***" --exclude="*" "$bundle/" "$host:/data1/sjc/decision_making/"
+ssh -o UserKnownHostsFile="$HOME/.ssh/e80_known_hosts" "$host" 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate decision-making && cd /data1/sjc/decision_making && python code/e56/e80_peer.py smoke'
 python e80_dispatch.py "$host" "$bundle" --workers 48
 ```
 
-当前任务已在主机 tmux 的 train 会话中启动。E80-titan 负责调度，experiment-archive 负责归档。不要重复启动。分机只运行计算，不需要 GitHub 凭据。experiment_publish.py 将已验证的分机记录按批压缩到独立分支 experiment-results。该分支按实验和计算节点分目录归档，后续实验沿用同一分支和同一环境，归档器在原主机上断点恢复，不强制改写分支。主机实时接收结果，无须合并分支。需要单独查看归档时可执行以下命令。
+主机 tmux 的 train 会话已经启动 E80-titan 和 experiment-archive。每轮只使用一条 SSH 长连接分派任务和回收结果，断线时重连。Titan 无需 GitHub 凭据。
+
+归档器只在主机本地等待最终完成标记。E80 的 ABCD 完成、Titan 队列结束、单局结束均不触发提交。E1–E12 完成后，主机一次性压缩并提交尚未归档的 Titan 结果，推送至 experiment-results 分支的 E80/titan 目录。旧版已上传的 118 局沿用原索引。网络故障时重试同一提交。
+
+启动下一轮实验时，复用分支和环境，指定该轮的最终完成标记。以下为 E80 已运行的命令，无需重复启动。
 
 ```bash
-git fetch origin experiment-results
-git show FETCH_HEAD:E80/titan/index.json
-git show FETCH_HEAD:E80/titan/batch_00000.jsonl.gz | gzip -dc | head -1
+python experiment_publish.py "$remote" "$output_dir" E80 --worker titan --watch --complete E/complete.json
 ```
 
-新的实验沿用 `decision-making` 环境，按下列形式登记结果目录。传入的目录下需要有 results/策略名/开局.json，归档器只处理 host 为 secondary 的记录。每次运行使用唯一的实验目录名，避免覆盖历史同名记录。
+## E 阶段按实验分机
+
+2026-12-15 第 6 轮采样期间停止两端抢同一队列的方式。主机保留第 1–5 轮训练结果和第 6 轮已完成的 143 份样本。旧版曾出现 186 份两端文件内容不同的样本，按实际训练使用的主机版本保留，Titan 原文件在 current/peer-logs/before-method-split。历史训练不能标作全程单机。
+
+| 机器 | 当前任务 | 并行上限 |
+|---|---|---:|
+| 主机 train:E80-E | E4–E6、E9–E12 采样、训练与评测，复用 E2、E3，汇总全部结果 | 96 |
+| Titan E80-owned | E1 冻结模型评测，E7、E8 从 E79 第 6 轮继续到第 24 轮并评测 | 48 |
+
+每种方法的三个种子归同一台机器。Titan 与主机都在每轮更新前按空闲显存选择一张 GPU，显存不足时回退到 CPU。Titan 的 decision-making 环境默认使用 CPU PyTorch 运行仿真，只有 update 子进程加载 $CONDA_PREFIX/lib/decision-making-cu128 中的 PyTorch 2.10.0+cu128。重建环境时可在该环境中执行 python -m pip install --target "$CONDA_PREFIX/lib/decision-making-cu128" --index-url https://download.pytorch.org/whl/cu128 torch==2.10.0。机器和方法绑定，比较推理速度需要另做同机计时。两台机器的角色由 E80 输出目录中的 titan.node 标记区分，只有 Titan 放置该文件。两边均以 e80_e.py gate 启动，已完成的样本与模型自动跳过。Titan 需要原有仿真依赖、ABCD.json、E79 训练和测试地图与本机路径清单、E1 初始模型及 E79 local/team 第 6 轮检查点。两端测试地图和起点相同。每台机器只运行自己的实验，失联时不会由另一端自动接管。
+
+主机 train:E80-collect 运行下列回收命令。E1 评测结束、E7 和 E8 每轮更新结束、最终评测结束分别回传一批。主机用 SHA-256 逐文件核对，冲突时保留原文件并中止合并。断线重连或重启均可重复校验。主机进度以已经回传的文件为准。可在各自机器运行 python code/e56/e80_status.py 查看落盘数。
 
 ```bash
-python experiment_publish.py "$remote" "$output_dir" "$experiment" --worker titan --watch
+bash e80_run.sh 103 e80_e_peer.py "$host" /data1/sjc/decision_making
 ```
+
+主机完成本地实验并通过回传校验后，检查每个方法的 3 个种子各 200 个起点和来源，再生成最终报告和 E/complete.json。GitHub 归档只在这个标记生成后执行一次，纳入 D 及 E 组的 Titan 测试记录。
