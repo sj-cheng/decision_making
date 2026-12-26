@@ -1,3 +1,11 @@
+# SGPD · MINCO 仿真实验归档
+
+**[复现指南与实验环境](sgpd325/README.md)** · [40 组结果](sgpd325/results/summary.csv) · [40,000 局原始记录汇总](sgpd325/results/episodes.csv) · [论文表格](sgpd325/results/SGPD_V3.25_最新仿真汇总.xlsx)
+
+本分支保留 2026-12-25 完成的 2 对 2 追逃仿真。基线提交为 `d47d188`，在此基础上加入叶节点障碍编码、新价值模型、NTE 适配和可重复评测。请使用上方复现指南中的环境与编译命令。下文保留项目原说明。
+
+---
+
 
 This repository contains code for the following publication, please cite our work if you use this repo:
 

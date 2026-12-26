@@ -17,3 +17,5 @@ find_package(Eigen3 REQUIRED)
 include_directories( ${EIGEN3_INCLUDE_DIRS} )
 
 pybind11_add_module(bindings bindings.cpp)
+# sgpd325/build.sh prepares the pinned NTE header under build/.
+target_include_directories(bindings PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/build")

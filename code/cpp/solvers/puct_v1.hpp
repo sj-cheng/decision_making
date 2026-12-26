@@ -1,5 +1,6 @@
 #pragma once 
 #include "solver.hpp"
+#include "obstacle_features.hpp"
 #include <limits>
 #include <cmath>
 #include <algorithm>
@@ -13,7 +14,10 @@ class PUCT_V1 : public Solver {
 
 	public: 
 
-		void set_params(Solver_Settings & solver_settings, 
+		bool collect=false, mask_geometry=false;
+        Eigen::MatrixXf rows;
+        int used=0;
+        void set_params(Solver_Settings & solver_settings, 
 				std::vector<Policy_Network_Wrapper> & policy_network_wrappers,
 				Value_Network_Wrapper & value_network_wrapper) override {
 			std::random_device dev;
@@ -412,10 +416,19 @@ class PUCT_V1 : public Solver {
 				return value;
 			}
 			if (m_value_network_wrapper.valid && problem->dist(g_gen) < m_beta_value) {
-				auto encoding = problem->value_encoding(curr_state);
+				Eigen::VectorXf encoding;
+                if(m_value_network_wrapper.value_network->m_phi.sizeIn()==72){
+                    encoding=leaf_features(problem,curr_state,tree_turn(problem,turn,start_depth));
+                    if(mask_geometry)encoding.tail(24).setZero();
+                }else encoding=problem->value_encoding(curr_state);
 				value = m_value_network_wrapper.value_network->eval(problem,encoding,g_gen);
 			} else {
-				problem->set_rollout_mode(true);
+				if(collect){
+                    if(used>=rows.rows())throw std::runtime_error("sample buffer full");
+                    rows.row(used).head(72)=leaf_features(problem,curr_state,tree_turn(problem,turn,start_depth)).transpose();
+                    rows.row(used).segment(72,29)=curr_state.head(29).transpose();
+                }
+                problem->set_rollout_mode(true);
 				while ((!problem->is_terminal(curr_state)) && (depth < m_search_depth)) {
 					// Keep random rollouts inside the playable region so they reach
 					// capture/survival outcomes instead of terminating immediately
@@ -432,6 +445,7 @@ class PUCT_V1 : public Solver {
 					depth += 1;
 				}
 				problem->set_rollout_mode(false);
+                if(collect)rows.row(used++).tail(4)=value.transpose();
 			}
 
 			return value; 

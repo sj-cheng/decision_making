@@ -22,6 +22,13 @@ Solver_Result cpp_search(Problem_Wrapper& problem_wrapper, Solver_Wrapper& solve
 // python interface
 PYBIND11_MODULE(bindings, m) {
 
+    m.def("record", [](Solver_Wrapper& w,int n){
+        auto& a=dynamic_cast<PUCT_V1&>(*w.solver);a.used=0;a.collect=n>0;a.rows.resize(n,105);});
+    m.def("samples", [](Solver_Wrapper& w)->Eigen::MatrixXf{
+        auto& a=dynamic_cast<PUCT_V1&>(*w.solver);return a.rows.topRows(a.used);});
+    m.def("mask_geometry", [](Solver_Wrapper& w){dynamic_cast<PUCT_V1&>(*w.solver).mask_geometry=true;});
+    m.def("leaf_input", [](Problem_Wrapper& w,Eigen::VectorXf s,int turn){return leaf_features(w.problem,s,turn);});
+    m.def("seed_solver", [](Solver_Wrapper& w, unsigned int seed){ w.solver->g_gen.seed(seed); });
     m.def("cpp_search", &cpp_search, "PUCT");
 
     pybind11::class_<Problem_Wrapper> (m, "Problem_Wrapper")
@@ -100,7 +107,7 @@ PYBIND11_MODULE(bindings, m) {
         .def_readwrite("child_distribution", &Solver_Result::child_distribution)
         .def_readwrite("tree", &Solver_Result::tree)
         .def_readwrite("value", &Solver_Result::value)
-        .def_readwrite("success", &Solver_Result::success);
+        .def_readwrite("num_visits", &Solver_Result::num_visits).def_readwrite("success", &Solver_Result::success);
 
     pybind11::class_<Policy_Network_Wrapper> (m, "Policy_Network_Wrapper")
         .def(pybind11::init())

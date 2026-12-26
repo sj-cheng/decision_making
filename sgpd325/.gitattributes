@@ -1,0 +1,4 @@
+*.csv -text -diff
+*.pt binary
+*.npy binary
+*.xlsx binary
