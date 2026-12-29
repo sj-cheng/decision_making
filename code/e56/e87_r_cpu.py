@@ -25,11 +25,15 @@ def pools():
 
 def apply(ids,limit):
     # Evenly spread omitted logical CPUs across the upper SMT siblings.
+    if limit < 1:
+        raise ValueError('expected a positive CPU limit')
     mask=set(FULL)
     if limit<N:
         remove=N-limit
+        # For small pools omit all upper siblings, then physical cores.
+        span=max(remove,N//2)
         for k in range(remove):
-            mask.remove(FULL[N-1-int(k*(N//2)/remove)])
+            mask.remove(FULL[N-1-k*span//remove])
     for pid in ids:
         try:
             if os.sched_getaffinity(pid)!=mask:
