@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E87 · 四车避让回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#14283c;font-family:system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1090px,96%);margin:24px auto}header,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;letter-spacing:.02em;margin:0}h2{font-size:15px;margin:0 0 12px}.intro,p{font-size:14px;color:#53657a;line-height:1.75;margin:6px 0 14px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+article,aside{background:#fff;border:1px solid #dbe3e9;border-radius:16px;padding:18px}
+aside{padding:22px}canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#13273c}
+button,select{font:inherit;font-size:14px;border:1px solid #cad5df;border-radius:8px;padding:8px 12px;background:#fff;color:#243d55;cursor:pointer}
+button:hover,select:hover{background:#e7f3fb}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #009fcb}
+#play{background:#0a537b;color:white;min-width:78px}#time{font:600 16px ui-monospace,monospace}
+input{margin:16px 0 10px;width:100%;accent-color:#0a749c;cursor:pointer}
+.line{font-size:14px;margin:8px 0}.line b{font-size:18px}.num{font-size:34px;font-weight:650;letter-spacing:-.025em}
+hr{border:0;border-top:1px solid #dce5ee;margin:18px 0}#jumps button{width:100%;margin:4px 0;display:flex;justify-content:space-between}
+.legend{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:14px;margin:0 0 12px}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:50%}
+small{font-size:12px;color:#576e85}.small{font-size:13px}#event{color:#12674d;font-weight:600}
+@media(max-width:800px){section{display:block}aside{margin-top:12px}article,aside{padding:12px}main{margin:12px auto}h1{font-size:22px}.controls{gap:6px}#time{font-size:14px}}
+</style>
+<main>
+<header><h1>E87 · 四车避让回放</h1><select id="cases" aria-label="选择验证场景"></select></header>
+<div class="intro">B2 圆形车体技术验证　·　半径 0.30 米　·　中心距小于 1 米且无遮挡时判捕　·　100 Hz 轨迹</div>
+<section>
+<article>
+<div class="legend"><span><i style="background:#16c3ca"></i>追捕 P0</span><span><i style="background:#509aff"></i>追捕 P1</span><span><i style="background:#ffae39"></i>逃逸 E0</span><span><i style="background:#ff775f"></i>逃逸 E1</span><span><i style="background:#8995a0"></i>已捕获</span></div>
+<canvas id="map" width="1240" height="1240" aria-label="四车实际轨迹，坐标范围正负十米"></canvas>
+<input id="slider" type="range" min="0" value="0" step="1" aria-label="回放时间">
+<div class="controls"><button id="play">播放</button><span id="time"></span><select id="speed" aria-label="回放速度"><option value=".25">0.25 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select></div>
+</article>
+<aside>
+<h2>当前最近两车的中心距</h2><div class="num" id="distance"></div>
+<div class="line"><span id="closest"></span><span id="gap"></span></div>
+<div class="line"><span>捕获进度</span><b id="event"></b></div><hr>
+<h2>全程最小间距</h2>
+<div class="line"><span>车心到车心</span><b id="minPair"></b></div>
+<div class="line"><span>车身到墙或障碍物</span><b id="minWall"></b></div>
+<div class="line"><span>全局否决次数</span><b id="veto"></b></div><hr>
+<h2>跳转到关键时刻</h2><div id="jumps"></div>
+<p class="small">浅色短线连接当前最接近的两辆车。虚线圆为追捕车 1 米判捕范围，灰色车仍占据空间。每个网格边长 1 米。</p>
+<small>跳转以原始采样帧为准。全程最小值还检查了帧间路径。双捕后显示至当前 1 秒执行周期结束。</small>
+</aside>
+</section>
+<p id="foot"></p>
+</main>
+<script>
+const runs=/* RUNS */[];
+const $=id=>document.getElementById(id), ctx=$('map').getContext('2d');
+const colors=['#ffae39','#ff775f','#16c3ca','#509aff'];
+const sx=x=>620+60*x,sy=y=>620-60*y,metres=x=>x.toFixed(3)+' m';
+let run,s,frame=0,playing=false,lastTime=0;
+const circle=([x,y],r,color,fill)=>{ctx.beginPath();ctx.arc(sx(x),sy(y),r*60,0,Math.PI*2);if(fill){ctx.fillStyle=color;ctx.fill()}else{ctx.strokeStyle=color;ctx.stroke()}};
+function render(t){
+ frame=Math.min(run.frames.length-1,Math.max(0,t));
+ const i=Math.round(frame), poses=run.frames[i],caught=s.events.filter(e=>Math.round(e.time*s.hz)<=i);
+ $('slider').value=i;
+ $('time').textContent=(i/s.hz).toFixed(2)+' / '+s.cycles.toFixed(2)+' s';
+ $('event').textContent=caught.length+' / 2';
+ let d=Infinity,a,b;
+ poses.forEach(([x,y],j)=>{for(let k=0;k<j;k++){
+   const z=Math.hypot(x-poses[k][0],y-poses[k][1]); if(z<d){a=k;b=j;d=z}
+ }});
+ $('distance').textContent=metres(d);
+ $('closest').textContent=s.vehicle_order[a]+' ↔ '+s.vehicle_order[b];
+ $('gap').textContent='车身净距 '+metres(d-2*s.radius);
+ ctx.fillStyle='#102639';ctx.fillRect(0,0,1240,1240);
+ ctx.lineWidth=1.5;ctx.strokeStyle='#233f54';
+ for(let j=20;j<=1220;j+=60){ctx.beginPath();ctx.moveTo(j,20);ctx.lineTo(j,1220);ctx.moveTo(20,j);ctx.lineTo(1220,j);ctx.stroke()}
+ ctx.strokeStyle='#8cabbf';ctx.lineWidth=3;ctx.strokeRect(20,20,1200,1200);
+ for(const [[l,r],[bt,tp]] of run.boxes){
+  ctx.fillStyle='#3e566b';ctx.fillRect(sx(l),sy(tp),(r-l)*60,(tp-bt)*60);
+  ctx.strokeStyle='#7692a5';ctx.lineWidth=2;ctx.strokeRect(sx(l),sy(tp),(r-l)*60,(tp-bt)*60)
+ }
+ for(let j=0;j<4;j++){
+  ctx.strokeStyle=colors[j]+'bd';ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
+  for(let k=Math.max(0,i-5*s.hz);k<=i;k++){const p=run.frames[k][j];ctx.lineTo(sx(p[0]),sy(p[1]))}
+  ctx.stroke();
+  if(j>=2){ctx.setLineDash([9,7]);ctx.lineWidth=2;circle(poses[j],1,colors[j]+'ce',false);ctx.setLineDash([])}
+ }
+ ctx.beginPath();ctx.moveTo(sx(poses[a][0]),sy(poses[a][1]));ctx.lineTo(sx(poses[b][0]),sy(poses[b][1]));ctx.lineWidth=3;ctx.strokeStyle='#d6f3ff';ctx.stroke();
+ poses.forEach((p,j)=>{
+  const color=caught.some(e=>e.evader===j)?'#a6b2bd':colors[j];
+  circle(p,s.radius,color,true);ctx.lineWidth=2;circle(p,s.radius,'#f2fbff',false);
+  ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#0a1e30';ctx.fillText(s.vehicle_order[j],sx(p[0]),sy(p[1])+1)
+ });
+}
+function pause(){playing=false;$('play').textContent='播放'}
+function animate(now){
+ if(!playing)return;
+ render(frame+(now-lastTime)*.001*s.hz*Number($('speed').value));lastTime=now;
+ if(frame>=run.frames.length-1)pause();else requestAnimationFrame(animate)
+}
+function load(k){
+ pause();run=runs[k];s=run.summary;$('slider').max=run.frames.length-1;
+ $('minPair').textContent=metres(s.min_centre_distance);$('minWall').textContent=metres(s.min_static_gap);
+ $('veto').textContent=Object.values(s.vetoes).reduce((a,b)=>a+b,0);
+ $('foot').textContent=s.protocol+'　·　模型种子 '+s.seed+'　·　仅供核查车体与判捕逻辑。所选开发场景不用于估算胜率。';
+ $('jumps').replaceChildren();
+ function jump(label,tick){
+  const b=document.createElement('button'),v=document.createElement('span');
+  b.textContent=label;v.textContent=(tick/s.hz).toFixed(2)+' s';b.appendChild(v);
+  b.onclick=()=>{pause();render(tick)};$('jumps').appendChild(b)
+ }
+ s.events.forEach(e=>jump('P'+e.pursuer+' 捕获 E'+e.evader,Math.round(e.time*s.hz)));
+ jump('两车最接近',run.closest);jump('最近障碍物',run.tight);
+ run.vetoes.forEach(t=>jump('全局否决',t*s.hz));render(0)
+}
+runs.forEach((r,k)=>$('cases').add(new Option(r.summary.case+'  /  '+r.summary.seed,k)));
+$('cases').onchange=e=>load(Number(e.target.value));
+$('slider').oninput=e=>{pause();render(Number(e.target.value))};
+$('play').onclick=()=>{if(playing){pause();return}if(frame>=run.frames.length-1)render(0);playing=true;$('play').textContent='暂停';lastTime=performance.now();requestAnimationFrame(animate)};
+load(0);
+</script>
+</html>
