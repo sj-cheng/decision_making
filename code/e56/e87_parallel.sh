@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+v=$(realpath ../../current/E*/e56_1000*)/e87/body_r030/parallel3
+env=dm_env_py311
+if [[ "$v" == /data1/* ]]; then
+ env=decision-making
+ export PYTHONPATH=$v/libs:$HOME/miniconda3/envs/$env/lib/decision-making-cu128
+fi
+export PATH=$HOME/miniconda3/envs/$env/bin:$PATH PYTHONNOUSERSITE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 DM_SIM_SCRATCH=/dev/shm
+mkdir -p "$v/logs"
+name=$1; export CUDA_VISIBLE_DEVICES="$2"; shift 2
+exec 9>"$v/$name.lock"
+flock -n 9
+exec >>"$v/logs/$name.log" 2>&1
+echo "$(date) $*"
+exec nice -n 8 python -u "$@"
