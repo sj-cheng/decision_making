@@ -1,0 +1,11 @@
+{
+  "name": "PSTO-ground-local-adapted",
+  "status": "conversion_only",
+  "paper": "https://arxiv.org/abs/2603.24238v2",
+  "repository": "https://github.com/HITSZ-MAS/psto-aav-pursuit.git",
+  "commit": "764e2a156f4f74fc3d24a25dfaa6871c57ec7944",
+  "tree": "7fe2c55ae82beaf78e89e61f3d20c93e520531b8",
+  "checkout": "current/E系列实验输出/e56_1000_cruise/e87/p1_sources/psto",
+  "license": "MIT",
+  "weights": null
+}

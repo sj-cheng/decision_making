@@ -1,0 +1,14 @@
+{
+  "name": "DACOOP-A-local-adapted",
+  "status": "pinned_unexecuted",
+  "paper": "https://arxiv.org/abs/2310.15699v2",
+  "repository": "https://github.com/Zero8319/DACOOP-A.git",
+  "commit": "03398bf9b63d710c80e38d1ab9434e6c31c66968",
+  "tree": "4673df17ae70ad499dd5b2a3795e9e38f4d643c7",
+  "checkout": "current/E\u7cfb\u5217\u5b9e\u9a8c\u8f93\u51fa/e56_1000_cruise/e87/p1_sources/dacoop",
+  "license": "NOASSERTION",
+  "published_weights": "Codes/Results/4000.pt",
+  "published_weights_git_blob": "e8a808549a3ce9bcb5f6c866e7da40e6fb909ff5",
+  "weights": "Codes/Results/4000.pt",
+  "weights_sha256": "41c041cf19393a204261bd4825c1d087eb5776ecb2474e7a4165fbb5bbb64c89"
+}

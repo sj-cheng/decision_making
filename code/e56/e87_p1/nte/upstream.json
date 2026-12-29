@@ -1,0 +1,12 @@
+{
+  "name": "G3-NTE-adapted",
+  "status": "conversion_only",
+  "paper": "https://arxiv.org/abs/2104.09705v3",
+  "paper_local_sha256": "4d917ed57101f3174672dc6ee3dcf3c6a5fa7c78938485d79c9df04082674ff9",
+  "repository": "https://github.com/bpriviere/decision_making.git",
+  "commit": "f41c884d29773c78faba025b408d38b063b15c04",
+  "tree": "dcba61c95316f53d22a2e8075ae1715e9218ac1b",
+  "license": "NOASSERTION",
+  "weights": null,
+  "learner": null
+}
