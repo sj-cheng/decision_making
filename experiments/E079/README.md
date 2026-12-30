@@ -10,4 +10,4 @@
 - A 至 C 先用 E76 归档训练，再加入本轮通信数据从头训练。每个补采局面取一车 4 个动作、队友 2 个动作，原组合复用整局结果，其他 7 种组合固定当步动作后按原策略续跑，每局最多 8 个局面。每种方法和种子各评测 200 局。归档阶段验证仅 25 对有方向差异，用于选本模型检查点，不能据此给方法排名。
 - D 组从相同模仿学习演员出发，用本车观测或两车观测训练价值基线，策略只用本车输入。6 轮每轮各 48 局，第一轮复用相同轨迹。仅终局双捕奖励，折扣 0.99。对照原演员，与额外 PPO 训练后的两组分别做整局评测。
 - 训练与评测共用 0–47、56–103 这 96 个逻辑核，GPU 3。tmux 会话 train。60 核先跑通信评测和补采，再跑动作分支，32 核用于 PPO 及原演员对照，3 个单核启动 GPU 拟合，另 1 核留给检查。后续评测等各自上游释放锁再用原核组。
-- 从仓库根目录运行 `python experiments/E079/e79_status.py` 查看计数。输出位于 current/E系列实验输出/e56_1000_cruise/e79/learned_hmcts32。通信结果在 communication.json，强化学习结果在 ppo_summary.json，价值评测在 archive 或 expanded 下的 report_*.json。
+- 从仓库根目录运行 `python experiments/E079/e79_status.py` 查看计数。输出位于 current/experiments/E079/learned_hmcts32。通信结果在 communication.json，强化学习结果在 ppo_summary.json，价值评测在 archive 或 expanded 下的 report_*.json。

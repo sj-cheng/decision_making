@@ -5,7 +5,7 @@ import torch
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e77_eval as ev
 

@@ -4,7 +4,7 @@ from torch.nn import functional as F
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from advanced_network_runs import OUT, H80, TRAIN, VALID, CaptureValue, load, read, save, store_model, utility, value_input
 

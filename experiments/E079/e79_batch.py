@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 import e79_comm as m
 from e79_comm import OUT, e

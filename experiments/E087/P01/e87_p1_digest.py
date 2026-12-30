@@ -3,8 +3,12 @@ import csv
 import json
 from collections import Counter,defaultdict
 from pathlib import Path
+import sys
 
-OUT=Path(__file__).resolve().parents[3]/'current/E系列实验输出/e56_1000_cruise/e87/body_r030/followup_v1/search_expand_v1'
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "experiments"))
+from E087.locations import stage
+
+OUT=stage("P01") / 'search_expand_v1'
 BASE=OUT.parent/'P1'
 
 

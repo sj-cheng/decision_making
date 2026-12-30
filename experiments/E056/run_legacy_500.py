@@ -7,7 +7,7 @@ import numpy as np
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 from run_1000_cruise import H80, config, run, save, outcome
 from e49_controllers import install, make_controller

@@ -4,7 +4,7 @@
 
 [打开两局离线回放](../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/validation/replay.html) · [第二批计划](../../docs/plans/E87第二批_外部基线与实车验证.md)
 
-当前只验证圆形车体的仿真逻辑。第二批实验、重训、实车和 G3 的 NTE 适配仍暂停。新入口为 [e87_body.py](../../code/e56/e87_body.py)。第一批的入口、地图、起点、权重和成绩保留原样，旧入口仍执行原来的点模型。
+当前只验证圆形车体的仿真逻辑。第二批实验、重训、实车和 G3 的 NTE 适配仍暂停。新入口为 [e87_body.py](../../code/legacy_runs/e87_body.py)。第一批的入口、地图、起点、权重和成绩保留原样，旧入口仍执行原来的点模型。
 
 ## 规则
 
@@ -39,13 +39,13 @@
 py="$HOME/miniconda3/envs/dm_env_py311/bin/python"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 "$py" -m unittest discover -s tests/E087 -p 'test_e87_body*.py' -v
-"$py" code/e56/e87_body.py --check-starts
-"$py" code/e56/e87_body.py --case e87dev19_s03 --seed 773 --cycles 80 --save
+"$py" code/legacy_runs/e87_body.py --check-starts
+"$py" code/legacy_runs/e87_body.py --case e87dev19_s03 --seed 773 --cycles 80 --save
 ```
 
 不传 `--save` 时仅打印摘要。保存会创建独立的随机后缀目录。`run.json` 含事件、每秒决策和净距，`motion.npz` 的 `history` 依次为采样点、车辆、位置/速度/加速度、xy，`stop_*` 为终局时各车的停车预案。下面的命令只读复核已保存数据，不加载策略。加上 `--html 新文件路径` 可生成独立回放。
 
 ```bash
 dir=current/E系列实验输出/e56_1000_cruise/e87/body_r030/validation
-"$py" code/e56/e87_body_replay.py "$dir/e87dev19_s03_773_dkxp6nxc" "$dir/e87dev00_s02_773_at70f9ts"
+"$py" code/legacy_runs/e87_body_replay.py "$dir/e87dev19_s03_773_dkxp6nxc" "$dir/e87dev00_s02_773_at70f9ts"
 ```

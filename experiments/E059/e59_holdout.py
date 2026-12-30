@@ -11,7 +11,8 @@ import numpy as np
 import torch
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+_REPO = Path(__file__).resolve().parents[2]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E058")]
 
 from advanced_network_runs import M, TRAIN, VALID
 from run_1000_cruise import _legal

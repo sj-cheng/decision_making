@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from e86_data import *
 from solvers.e50_distributed_runtime import make_peer_message

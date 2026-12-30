@@ -1,10 +1,15 @@
 """Exploratory paired audit of E79. No changes to simulation or model outputs."""
 from pathlib import Path
+import sys
 import json
 from itertools import combinations
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
-root=Path(__file__).resolve().parents[2]/'current/E系列实验输出/e56_1000_cruise/e79/learned_hmcts32'
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
+
+from experiment_paths import output as experiment_output
+
+root = experiment_output("E079")
 def read(p):return json.loads(p.read_text())
 def audit(path):
     with np.load(path) as f:

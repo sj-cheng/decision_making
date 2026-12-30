@@ -2,10 +2,12 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
-from e80_peer import BASE,OUT
-d=BASE/'e82/learned_hmcts32'
+from e80_peer import OUT
+from experiment_paths import output as experiment_output
+
+d = experiment_output("E082")
 for g in ('FHI' if (OUT/'titan.node').is_file() else 'ABCDEFHIJKL'):
     k={'I':'H','K':'J'}.get(g,g)
     if g=='A':print('attempt labels',len(list((d/'attempts').glob('*/*.npz'))),'/300')

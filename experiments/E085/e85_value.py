@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E084")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E084", "experiments/E080")]
 
 import e84_value as base
 from e85_data import e, np, torch, SEEDS, OUT, OLD, IS_TITAN, lock, verify

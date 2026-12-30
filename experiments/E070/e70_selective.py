@@ -6,13 +6,15 @@ import numpy as np
 import torch
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 import e69_reacquisition as last
 from e59_search import read,save,paired
 
 prev=last.prev
-OUT=last.OUT.parents[1]/'e70'/last.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E070")
 ARMS=('forecast','stale_forecast','checked','goal_checked')
 
 

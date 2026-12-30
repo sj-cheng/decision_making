@@ -7,7 +7,7 @@ import torch
 from pathlib import Path
 import sys
 
-_CRUISE = Path(__file__).resolve().parents[3] / "code" / "e56"
+_CRUISE = Path(__file__).resolve().parents[3] / "code" / "legacy_runs"
 sys.path.insert(0, str(_CRUISE))
 
 from e87_scale_eval import OUT, b2, sim, read, sha, panel, P0Car, ARMS

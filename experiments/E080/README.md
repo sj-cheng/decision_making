@@ -1,5 +1,15 @@
 # E80 低频通信下的双车协同决策实验记录
 
+[实验索引](../INDEX.md) · [训练](e80_train.py) · [仿真](e80_sim.py) · [分析](e80_analysis.py) · [副机收集](e80_e_peer.py)
+
+| 实现 | 入口 |
+|---|---|
+| 数据与设备 | [共同配置和训练菜单](e80_common.py) · [GPU 分配](e80_gpu.py) |
+| 各组策略 | [B](e80_b.py) · [C](e80_c.py) · [D](e80_d.py) · [E](e80_e.py) |
+| 评测与汇总 | [队列](e80_queue.py) · [结果汇总](e80_report.py) · [审核](e80_audit.py) |
+
+[启动器](e80_run.sh) 可按原文件名找到本目录的脚本。[副机包](../../code/legacy_runs/e80_peer.py) 仍按提交版本打包，工作区中尚未提交的修改不会进入包内。
+
 ## 决策问题
 
 同一辆车、同一观测下，队友下一步的行动会不会改变我应该选的航点？队友发来的旧消息中是否还留有可用线索？部署时两车独立行动，无全局地图、无中央选动作、无手写首捕切换。目标为提高 80 秒内的双捕率，或在双捕率相近时显著降低单车决策延迟。
@@ -34,7 +44,7 @@
 
 ## 本轮实际运行安排（2026-12-15）
 
-运行目录为 code/e56，输出目录为 current/E系列实验输出/e56_1000_cruise/e80/learned_hmcts32。通过 `python ../../experiments/E080/e80_status.py` 检查落盘情况。tmux 会话 train 下的 E80-sim 为共享队列，E80-B、C、D 分别训练，E80-wait 只等待四组完成和审核。不需再次启动。
+运行目录为 code/legacy_runs，输出目录为 current/experiments/E080/learned_hmcts32。通过 `python ../../experiments/E080/e80_status.py` 检查落盘情况。tmux 会话 train 下的 E80-sim 为共享队列，E80-B、C、D 分别训练，E80-wait 只等待四组完成和审核。不需再次启动。
 
 - A 的数字为位掩码，1 为捕获，2 为轨迹，4 为队友位姿速度及意图。0 和 7 分别复用 E79 的 set8_p0、set8_p2，补 1 至 6 各 200 局。诊断用 250 个训练开局，各抽一个收信决策，分别忽略 1、2、4、7，下一周期恢复接收。每次干预都核对前缀和另一辆车当步动作。记录最近接近目标是用航点缩短的距离估计的，不代表车的真实意图。
 - B 复用 E79 的 2,400 个训练及验证局面，比较独立相加、联合 MLP、Transformer、交叉注意力、图消息传递、带贡献损失的联合价值。flip_both 按反转动作对计，两种队友动作下都选对才算正确。B 和 C 的离线结果来自选检查点的验证集。
@@ -45,11 +55,11 @@
 
 ## Titan 分机评测
 
-> [副机打包程序](../../code/e56/e80_peer.py) 从同一个 Git 提交提取 `code/` 和 E80 依赖的分轮脚本，另行收集指定的模型与场景。旧提交把这些脚本存放在 `code/e56/`。单独传输这个运行包时，不会带上 [Titan 环境配置](../../environments/environment-titan.yml) 和 [状态工具](e80_status.py)。下文涉及这两份文件的命令以完整仓库为前提。只部署副机包时，需另行保留这两份文件在仓库中的相对位置。
+> [副机打包程序](../../code/legacy_runs/e80_peer.py) 从同一个 Git 提交提取 `code/` 和 E80 依赖的分轮脚本，另行收集指定的模型与场景。旧提交把这些脚本存放在 `code/e56/`。新版包保留这一相对链接，解压及传输时请保留软链接。单独传输这个运行包时，不会带上 [Titan 环境配置](../../environments/environment-titan.yml) 和 [状态工具](e80_status.py)。下文涉及这两份文件的命令以完整仓库为前提。只部署副机包时，需另行保留这两份文件在仓库中的相对位置。
 
 Titan 原仓库使用 dev_base，运行依赖来自提交 27a9351 的包，迁移时核对代码差异并更新清单。部署前确认两机代码与打包提交一致。Titan 使用独立的 Conda 环境 decision-making（Linux x86_64，Python 3.11，CPU PyTorch）。依赖见 [environment-titan.yml](../../environments/environment-titan.yml)。主机保留训练、单步干预、E 阶段调度和统计。分机从 D 组测试队尾逆序取任务，同起点按 21 个策略连续排列。主机从队首执行，临近相遇时分机停止领新任务。本机启动时检查已有结果。分机完成后通过 SSH 传回，主机校验包指纹、策略、起点、地图及基本字段，用原子硬链接写入。重复结果不覆盖，断线后未回收的局仍能由主机完成。分机的 host 字段为 secondary，延迟单列。不同 CPU 和数值库可能令候选排序变化，即便短局检查一致，也应报告机器分组，勿将结果视为逐位复现。
 
-下列命令在主机的 `code/e56` 执行。同步示例只更新运行包中的指定文件，副机需已有同一提交的源码。打包读取 `HEAD`，未提交的路径变更不会进入包中。运行包包含忽略目录里的预训练模型、地图、冻结估计器和 Python 原生扩展，需从有这些文件的主机打包。仅向受信任的计算节点传输。host 为已授权的 SSH 登录地址。首次部署时在 Titan 的仓库根目录用 `conda env create -f environments/environment-titan.yml` 创建环境，在 /data1/sjc/decision_making 运行。主机需预先核对 SSH 主机指纹并存入 ~/.ssh/e80_known_hosts。
+下列命令在主机的 `code/legacy_runs` 执行。同步示例只更新运行包中的指定文件，副机需已有同一提交的源码。打包读取 `HEAD`，未提交的路径变更不会进入包中。运行包包含忽略目录里的预训练模型、地图、冻结估计器和 Python 原生扩展，需从有这些文件的主机打包。仅向受信任的计算节点传输。host 为已授权的 SSH 登录地址。首次部署时在 Titan 的仓库根目录用 `conda env create -f environments/environment-titan.yml` 创建环境，在 /data1/sjc/decision_making 运行。主机需预先核对 SSH 主机指纹并存入 ~/.ssh/e80_known_hosts。
 
 ```bash
 python e80_peer.py pack "$bundle"
@@ -77,7 +87,7 @@ python experiment_publish.py "$remote" "$output_dir" E80 --worker titan --watch 
 | 主机 train:E80-E | E4–E6、E9–E12 采样、训练与评测，复用 E2、E3，汇总全部结果 | 96 |
 | Titan E80-owned | E1 冻结模型评测，E7、E8 从 E79 第 6 轮继续到第 24 轮并评测 | 48 |
 
-每种方法的三个种子归同一台机器。Titan 与主机都在每轮更新前按空闲显存选择一张 GPU，显存不足时回退到 CPU。Titan 的 decision-making 环境默认使用 CPU PyTorch 运行仿真，只有 update 子进程加载 $CONDA_PREFIX/lib/decision-making-cu128 中的 PyTorch 2.10.0+cu128。重建环境时可在该环境中执行 python -m pip install --target "$CONDA_PREFIX/lib/decision-making-cu128" --index-url https://download.pytorch.org/whl/cu128 torch==2.10.0。机器和方法绑定，比较推理速度需要另做同机计时。两台机器的角色由 E80 输出目录中的 titan.node 标记区分，只有 Titan 放置该文件。两边均以 e80_e.py gate 启动，已完成的样本与模型自动跳过。Titan 需要原有仿真依赖、ABCD.json、E79 训练和测试地图与本机路径清单、E1 初始模型及 E79 local/team 第 6 轮检查点。两端测试地图和起点相同。每台机器只运行自己的实验，失联时不会由另一端自动接管。
+每种方法的三个种子归同一台机器。Titan 与主机都在每轮更新前按空闲显存选择一张 GPU，显存不足时回退到 CPU。Titan 的 decision-making 环境默认使用 CPU PyTorch 运行仿真，只有 update 子进程加载 $CONDA_PREFIX/lib/decision-making-cu128 中的 PyTorch 2.10.0+cu128。重建环境时可在该环境中执行 python -m pip install --target "$CONDA_PREFIX/lib/decision-making-cu128" --index-url https://download.pytorch.org/whl/cu128 torch==2.10.0。机器和方法绑定，比较推理速度需要另做同机计时。两台机器的角色由 E80 输出目录中的 titan.node 标记区分，只有 Titan 放置该文件。两边的 E 组均通过 [e80_e.py](e80_e.py) 的 `gate` 命令启动，已完成的样本与模型自动跳过。Titan 需要原有仿真依赖、ABCD.json、E79 训练和测试地图与本机路径清单、E1 初始模型及 E79 local/team 第 6 轮检查点。两端测试地图和起点相同。每台机器只运行自己的实验，失联时不会由另一端自动接管。
 
 主机 train:E80-collect 运行下列回收命令。E1 评测结束、E7 和 E8 每轮更新结束、最终评测结束分别回传一批。主机用 SHA-256 逐文件核对，冲突时保留原文件并中止合并。断线重连或重启均可重复校验。主机进度以已经回传的文件为准。可在各自机器的仓库根目录运行 `python experiments/E080/e80_status.py` 查看落盘数。
 

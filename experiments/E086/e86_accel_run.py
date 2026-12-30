@@ -2,7 +2,7 @@
 import os,sys,time
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 def main():
     assert os.getenv('E85_FAST_CPU')=='1'

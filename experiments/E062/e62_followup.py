@@ -10,7 +10,7 @@ from torch.nn import functional as F
 import sys
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E060")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E060")]
 
 import e60_motion as motion
 from e59_search import parallel, summary, metrics, paired, play_with_opponent, save, read
@@ -18,7 +18,9 @@ from e59_imitation import Clone, DIRECT, arrays, observation
 from advanced_network_runs import TRAIN, VALID
 from run_1000_cruise import _legal
 
-OUT = motion.OUT.parents[1] / "e62" / motion.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E062")
 WEIGHTS = motion.OUT / "models/control/best.pt"
 SEARCH = ("none16", "small16", "small24")
 SEEDS = (62, 162)

@@ -7,7 +7,7 @@ import numpy as np
 from pathlib import Path
 import sys
 
-_CRUISE = Path(__file__).resolve().parents[3] / "code" / "e56"
+_CRUISE = Path(__file__).resolve().parents[3] / "code" / "legacy_runs"
 sys.path.insert(0, str(_CRUISE))
 
 from e87_follow_report import BODY, BOOTSTRAPS, BOOT_SEED, atomic, measure, paired, read, summarize

@@ -3,7 +3,7 @@ from e84_actor import *
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from e84_pretrain import model,CFG
 from e83_runtime import Tree,Imagined,policy

@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from e85_data import OUT, IS_TITAN, lock, np, torch, e, cases, verify, sys, SEEDS
 from e83_models import nn, F, step, load

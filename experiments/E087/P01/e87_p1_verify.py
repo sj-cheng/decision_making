@@ -10,16 +10,19 @@ import numpy as np
 import torch
 from scipy.spatial import Voronoi
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 from e87_p1.dacoop import adapter
 from e87_p1.methods import SOURCES, HERE, dacoop
 from e87_p1.voronoi import edge_midpoint
 
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "experiments"))
+from E087.locations import stage
+
 ROOT = SOURCES/'dacoop'
 CODES = ROOT/'Codes'
 WEIGHTS = CODES/'Results/4000.pt'
-OUT = SOURCES.parent/'body_r030/followup_v1/search_expand_v1/checks'
+OUT = stage("P01") / 'search_expand_v1/checks'
 sys.dont_write_bytecode = True
 
 

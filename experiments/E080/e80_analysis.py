@@ -4,7 +4,7 @@ import numpy as np
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 from e80_peer import OUT, CASES
 

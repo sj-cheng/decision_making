@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import mean
 import sys
 
-_CRUISE = Path(__file__).resolve().parents[2] / "code" / "e56"
+_CRUISE = Path(__file__).resolve().parents[2] / "code" / "legacy_runs"
 sys.path.insert(0, str(_CRUISE))
 
 from run_1000_cruise import ARMS, COUNT, DEST, H80, save

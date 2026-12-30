@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 import e87_maps as m
 from e87_p4_train import ROOT as P4,r

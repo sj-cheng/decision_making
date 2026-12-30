@@ -7,7 +7,7 @@ from unittest.mock import patch
 import contextlib
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 def check_fit():
     import e87_p5_fit as x

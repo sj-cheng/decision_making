@@ -1,8 +1,8 @@
 # E87 圆车体全网络微调
 
-2026-12-28。上一轮[输出层试验](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/followup_v1/pilot/report.md)中，原模型、质点数据微调、圆车轨迹微调分别双捕 24、27、23 局，每组 40 局。圆车微调相对原模型的差为 −2.5 个百分点，按地图配对的 95% 区间为 −20 至 +15 个百分点。该结果没有显示出改善，样本量也不足以排除有意义的变化。
+2026-12-28。上一轮[输出层试验](../../../current/experiments/E087/P01/pilot/report.md)中，原模型、质点数据微调、圆车轨迹微调分别双捕 24、27、23 局，每组 40 局。圆车微调相对原模型的差为 −2.5 个百分点，按地图配对的 95% 区间为 −20 至 +15 个百分点。该结果没有显示出改善，样本量也不足以排除有意义的变化。
 
-本轮检验切换模型能否提高首捕后的双捕率。主要比较 post 与 frozen，其他比较用于诊断。[输出目录](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/full_tune_v1)独立于之前的模型和评测数据。
+本轮检验切换模型能否提高首捕后的双捕率。主要比较 post 与 frozen，其他比较用于诊断。[输出目录](../../../current/experiments/E087/full_tune)独立于之前的模型和评测数据。
 
 ## 训练
 
@@ -27,7 +27,7 @@
 
 ## 复核
 
-[数据采集](../../../code/e56/e87_full_data.py)、[训练](../../../code/e56/e87_full_train.py)、[评测](../../../code/e56/e87_full_eval.py)各使用独立文件锁。运行状态对应 data_progress.json、fit_progress.json、eval_progress.json。全部评测核验完成后生成 report.md、summary.json、by_seed.json、pairs.csv。
+[数据采集](../../../code/legacy_runs/e87_full_data.py)、[训练](../../../code/legacy_runs/e87_full_train.py)、[评测](../../../code/legacy_runs/e87_full_eval.py)各使用独立文件锁。运行状态对应 data_progress.json、fit_progress.json、eval_progress.json。全部评测核验完成后生成 report.md、summary.json、by_seed.json、pairs.csv。
 
 在仓库根目录如需恢复中断的阶段，使用以下对应命令。训练命令末尾的数字为主机 GPU 编号。
 
@@ -39,7 +39,7 @@ bash experiments/E087/full_tune/e87_full.sh eval
 
 ## 2026-12-28 完成结果
 
-[五组报告及区间](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/full_tune_v1/report.md) · [分种子结果](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/full_tune_v1/by_seed.json) · [首捕后诊断](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/full_tune_v1/closing.json)
+[五组报告及区间](../../../current/experiments/E087/full_tune/report.md) · [分种子结果](../../../current/experiments/E087/full_tune/by_seed.json) · [首捕后诊断](../../../current/experiments/E087/full_tune/closing.json)
 
 600 局全部通过回放检查。原模型加 safe05 双捕 84/120，追捕车被全局保护否决 21 次。质点微调为 81 局和 28 次，圆车微调为 69 局和 31 次，全程使用协作模型为 75 局和 28 次，首捕后切换为 81 局和 24 次。追捕方的否决均涉及车间冲突。未发现实际车体重叠，评测始终开启全局保护。
 

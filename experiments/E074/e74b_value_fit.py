@@ -12,7 +12,7 @@ from torch import nn
 from torch.nn import functional as F
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 import e74b_transfer as b
 from advanced_network_runs import TRAIN

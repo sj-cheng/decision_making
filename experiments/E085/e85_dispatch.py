@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E084")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E084")]
 
 from e85_data import OUT,SEEDS,IS_TITAN,verify,lock,e,os,time,cases,sys,ProcessPoolExecutor
 from e85_live import episode,result
@@ -28,7 +28,10 @@ def reserved():
         try:
             if path.stat().st_uid!=os.getuid():continue
             cmd=(path/'cmdline').read_bytes().split(b'\0')
-            if len(cmd)<3 or cmd[2] not in (b'e85_data.py',b'e85_rl.py',b'e85_eval.py'):continue
+            if len(cmd) < 3 or cmd[2] not in (
+                b'e85_data.py', b'e85_rl.py', b'e85_eval.py', b'../../experiments/E085/e85_rl.py'
+            ):
+                continue
             if os.getsid(int(path.name))!=int(path.name):continue
             total+=old_pool(int(path.name)) or 0
         except (OSError,ValueError):continue

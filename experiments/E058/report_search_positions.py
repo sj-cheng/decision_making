@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import sys
 
-_CRUISE = Path(__file__).resolve().parents[2] / "code" / "e56"
+_CRUISE = Path(__file__).resolve().parents[2] / "code" / "legacy_runs"
 sys.path.insert(0, str(_CRUISE))
 
 from network_search_positions import BUDGET, DEV, OUT

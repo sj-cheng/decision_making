@@ -1,14 +1,14 @@
 #!/bin/bash
 # Run on either host after reboot. Each Python queue takes its own exclusive lock.
 set -euo pipefail
-cd "$(dirname "$0")/../../code/e56"
+cd "$(dirname "$0")/../../code/legacy_runs"
 start() {
     local session=$1
     shift
     if tmux has-session -t "=$session" 2>/dev/null; then
         echo "$session already running"
     else
-        tmux new-session -d -s "$session" -c "$PWD" "bash e85_run.sh $*"
+        tmux new-session -d -s "$session" -c "$PWD" "bash ../../experiments/E085/e85_run.sh $*"
         echo "$session started"
     fi
 }
@@ -23,7 +23,7 @@ if [[ $PWD == /data1/* ]]; then
         seed=$((771+i))
         if ! tmux has-session -t "=E85-fit$seed" 2>/dev/null; then
             tmux new-session -d -s "E85-fit$seed" -c "$PWD" \
-                "CUDA_VISIBLE_DEVICES=$i bash e85_run.sh fit$seed $((53+i)) e85_offline.py train $seed"
+                "CUDA_VISIBLE_DEVICES=$i bash ../../experiments/E085/e85_run.sh fit$seed $((53+i)) e85_offline.py train $seed"
         fi
     done
     exit 0
@@ -37,5 +37,5 @@ start E85-eval eval 84-93 e85_eval.py
 start E85-value value 0 ../../experiments/E085/e85_value.py
 start E85-live live 0-93 ../../experiments/E085/e85_dispatch.py run
 if ! tmux has-session -t '=E85-pull' 2>/dev/null; then
-    tmux new-session -d -s E85-pull -c "$PWD" 'taskset -c 84 bash e85_pull.sh'
+    tmux new-session -d -s E85-pull -c "$PWD" 'taskset -c 84 bash ../../experiments/E085/e85_pull.sh'
 fi

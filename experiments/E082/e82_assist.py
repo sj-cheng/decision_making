@@ -3,7 +3,7 @@ import hashlib, json, os, sys, fcntl
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e82_eval as ev
 

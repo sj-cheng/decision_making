@@ -3,7 +3,7 @@ import time,sys,torch,numpy as np
 from contextlib import nullcontext
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e86_partial as ep
 import e86_rl as rl

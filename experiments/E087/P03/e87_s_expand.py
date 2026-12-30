@@ -3,7 +3,7 @@ from pathlib import Path
 import torch
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 import e87_s_batch as s
 
@@ -14,7 +14,7 @@ if __name__=='__main__':
     s.INITIAL=s.panel()
     s.MODELS=s.read(s.SCREEN/'manifest.json')['models']
     cfg=s.OUT/'safety/config.json'
-    assert all(s.sha(Path(__file__).resolve().parents[3] / "code/e56" / k)==v for k,v in s.read(cfg).items())
+    assert all(s.sha(Path(__file__).resolve().parents[3] / "code/legacy_runs" / k)==v for k,v in s.read(cfg).items())
     assert s.read(s.OUT/'safety/progress.json')['phase']=='complete'
     s.STAMP=s.sha(cfg)
     arms=['S4','S7','S9']

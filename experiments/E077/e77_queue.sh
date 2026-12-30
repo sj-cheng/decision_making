@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../../code/e56"
+cd "$(dirname "$0")/../../code/legacy_runs"
 export CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 py=/home/sjc/miniconda3/envs/dm_env_py311/bin/python
-out=../../current/E系列实验输出/e56_1000_cruise/e77/learned_hmcts32
+out=$(python3 experiment_paths.py E077)
 case "$1" in
 value)
  "$py" ../../experiments/E077/e77_value.py audit

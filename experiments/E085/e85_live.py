@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from e85_bridge import Head, packet, features, score, future, ROOT, GROUPS
 from e85_data import OUT,e,torch,np,m,SEEDS,time

@@ -11,7 +11,7 @@ from torch import nn
 from torch.nn import functional as F
 
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E062"))
 
@@ -20,7 +20,9 @@ import e62_students as student
 from e59_search import parallel, metrics, paired, summary, read, save
 from network_geometry_experiment import encode
 
-OUT = old.OUT.parents[1]/"e63"/old.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E063")
 motion = old.motion
 TRAIN = old.TRAIN[:96]
 

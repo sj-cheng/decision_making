@@ -6,7 +6,7 @@ import csv,json
 import numpy as np
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 from e87_r_eval import DEV,OUT,ROOT,GROUPS,FREQ,source,sha,read,BOOTSTRAPS,BOOT_SEED
 from e87_body_batch import OUT as B2

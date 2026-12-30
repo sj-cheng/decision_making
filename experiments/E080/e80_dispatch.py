@@ -9,7 +9,7 @@ import subprocess as sp
 import tempfile
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from e80_peer import OUT,CASES,digest
 

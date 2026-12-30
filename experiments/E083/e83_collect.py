@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E082")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E082")]
 
 from e80_peer import ROOT,CASES
 from e82_collect import SSH
@@ -64,4 +64,4 @@ if __name__=='__main__':
         flags=[g+'.done.json' for g in MAIN+local_tags]+['Drepeat/'+k+'/done.json' for k in D]+['branches/done.json']
         while not all((OUT/k).exists() for k in flags):time.sleep(60)
         report()
-        sp.run(['python','-u',str(ROOT/'code/e56/experiment_publish.py'),'git@github.com:sj-cheng/decision_making.git',str(OUT),'E83','--watch','--complete','complete.json'],check=True)
+        sp.run(['python','-u',str(ROOT/'code/legacy_runs/experiment_publish.py'),'git@github.com:sj-cheng/decision_making.git',str(OUT),'E83','--watch','--complete','complete.json'],check=True)

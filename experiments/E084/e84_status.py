@@ -3,11 +3,12 @@ from pathlib import Path
 import json,time
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
-from e80_peer import BASE
-d=BASE/'e84/learned_hmcts32'
-peer=(BASE/'e80/learned_hmcts32/titan.node').exists()
+from experiment_paths import output as experiment_output
+
+d = experiment_output("E084")
+peer = (experiment_output("E080") / "titan.node").exists()
 def count(path,pattern):
     return sum(1 for _ in (d/path).glob(pattern))
 print('Titan' if peer else 'primary')

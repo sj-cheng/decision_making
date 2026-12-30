@@ -12,7 +12,7 @@ import torch
 import sys
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E062", "experiments/E072")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E062", "experiments/E072")]
 
 import e72_parallel as prior
 from e72_cost import Batched, sanity
@@ -20,7 +20,9 @@ from e62_followup import _legal
 from e59_search import paired, read, save
 
 base = prior.base
-OUT = prior.OUT.parents[1] / 'e73' / prior.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E073")
 ARMS = ('full', 'first12', 'rank12', 'student', 'after_rank12', 'after_student_menu')
 
 

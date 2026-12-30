@@ -4,7 +4,7 @@ import numpy as np
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code" / "legacy_runs"))
 
 from e87_follow_report import ROOT, read, atomic
 

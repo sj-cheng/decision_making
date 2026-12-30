@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 from e86_duration import Timed,cost
 from e86_fit import OUT,IS_TITAN,verify,part,torch,step,e,time,sys,load

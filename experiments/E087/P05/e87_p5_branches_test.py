@@ -7,7 +7,7 @@ import numpy as np
 import torch
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 import e87_p5_branches as b
 from e87_p4_value import ValueCar

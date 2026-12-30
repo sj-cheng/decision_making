@@ -11,12 +11,14 @@ import torch
 
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e76_followup as f
 
 e = f.e
-OUT = e.OUT.parents[1] / 'e77' / e.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E077")
 ARMS = ('speed_fixed8', 'speed_fixed4', 'speed_random', 'speed_learned')
 
 

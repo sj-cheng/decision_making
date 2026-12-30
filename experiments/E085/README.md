@@ -27,7 +27,9 @@
 
 ## 复跑
 
-在 Titan 的 decision-making 环境、code/e56 目录执行。使用 CUDA 13.4、TITAN RTX。每次只运行一个独立脚本，避免在线程中共享临时替换的 Python 函数。使用默认启用断言的 Python。
+E 组的训练入口为 [e85_rl.py](e85_rl.py)。
+
+在 Titan 的 decision-making 环境、code/legacy_runs 目录执行。使用 CUDA 13.4、TITAN RTX。每次只运行一个独立脚本，避免在线程中共享临时替换的 Python 函数。使用默认启用断言的 Python。
 
 ```bash
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -49,4 +51,4 @@ python -u e85_gpu_play.py train "$tmp/sample.so" e85u10000_271_s07 C
 
 2026-12-21 14:50（北京时间）两机分队列切到 C。已有训练样本与检查点沿用，未落盘的局按原种子重算。主机 E85-D、E85-E、E85-eval、E85-live、E84-A 及 Titan E85-A 通过 e85_run.sh 启用 E85_FAST_CPU=1。启动时先在该机比较原版与新版计算，再派发仿真。日志目录下 cpu-switch.log 和各队列的 fast CPU enabled 记录标记了切换时间。不要合并两段机器负载不同的墙钟耗时来报告部署性能。GPU 训练和模型传输沿用原队列。
 
-两机都可在仓库根目录用 `bash experiments/E085/e85_resume.sh` 补启动缺失队列。Titan 统一使用 56 个进程处理一个采集清单，不再另起补采脚本。需要回退时对新启动的仿真使用 `E85_FAST_CPU=0 bash code/e56/e85_run.sh ...`，不会改动已有进程。
+两机都可在仓库根目录用 `bash experiments/E085/e85_resume.sh` 补启动缺失队列。Titan 统一使用 56 个进程处理一个采集清单，不再另起补采脚本。需要回退时对新启动的仿真使用 `E85_FAST_CPU=0 bash experiments/E085/e85_run.sh ...`，不会改动已有进程。

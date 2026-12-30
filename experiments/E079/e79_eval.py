@@ -9,7 +9,7 @@ import torch
 from torch import nn
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e79_comm as m
 import e79_value as v

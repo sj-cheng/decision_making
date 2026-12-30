@@ -1,6 +1,6 @@
 # E83 第一批双机运行说明
 
-[早期提案](proposal.md) · [实验索引](../INDEX.md)
+[早期提案](proposal.md) · [配对采样](e83_branch.py) · [运行状态](e83_status.py) · [实验索引](../INDEX.md)
 
 2026-12-17，使用 E79 固定的 250 个训练起点、50 个验证起点、200 个开发评测起点。评测上限 80 秒，20 张地图，每图 10 个起点，双车局部观测、2 秒通信一次并延迟一拍，MINCO 每秒重规划。各实验共用既有学习型逃跑者加 32 次搜索。自博弈只在训练中改变逃跑者。主指标为 80 秒双捕，另报 40 秒双捕、碰撞与完整单车耗时。开发集多次使用，论文结果仍需新地图盲测。
 
@@ -28,6 +28,6 @@
 
 ## 运行和归档
 
-在任一仓库根目录执行 `python3 code/e56/e83_status.py`。日志在 `current/E系列实验输出/e56_1000_cruise/e83/learned_hmcts32/logs`。训练结束的进程会自动释放 GPU。正式仿真为 CPU 任务，GPU 等待新一轮更新时空闲。PPO 的短局预检检查动作概率、有限梯度和模拟接口，不代表后面所有更新已经通过。
+在任一仓库根目录执行 `python3 experiments/E083/e83_status.py`。日志在 `current/experiments/E083/learned_hmcts32/logs`。训练结束的进程会自动释放 GPU。正式仿真为 CPU 任务，GPU 等待新一轮更新时空闲。PPO 的短局预检检查动作概率、有限梯度和模拟接口，不代表后面所有更新已经通过。
 
 按组独占文件锁。Titan 全部评测及离线诊断完成后主机只批量拉回一次模型与结果，核对 SHA-256。两台机器的正式结果完整且 Drepeat 完成后生成 complete.json，再由 experiment_publish.py 将 Titan 的评测一次归档至 experiment-results。无逐局 git 操作。

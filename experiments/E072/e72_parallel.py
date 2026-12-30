@@ -13,7 +13,7 @@ from torch import nn
 import torch.nn.functional as F
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E062")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E062")]
 
 import e71a_parallel as exp
 import e69_reacquisition as motion
@@ -22,7 +22,9 @@ from network_search_positions import Setup
 from e62_followup import _legal
 
 base=exp.base
-OUT=exp.OUT.parents[1]/'e72'/exp.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E072")
 PLANNERS=('full','first8','rank8','first12','rank12')
 STUDENTS=('motion_net','motion_goal')
 DIAG=('student','teacher_after','project_after')

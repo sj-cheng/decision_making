@@ -6,15 +6,16 @@
 
 | 环节 | 代码 |
 |---|---|
-| 开发面板 | [地图与起点](e87_p4_maps.py) · [候选安全约束](../../../code/e56/e87_p4_safety.py) |
-| 策略 | [本地决策](../../../code/e56/e87_p4_agents.py) · [NTE](../../../code/e56/e87_p4_nte.py) · [训练](../../../code/e56/e87_p4_train.py) |
-| 价值学习 | [训练分支](../../../code/e56/e87_p4_branches.py) · [V1 排序](../../../code/e56/e87_p4_value.py) · [双机调度](../../../code/e56/e87_p4_value_run.py) |
-| 评测 | [评测入口](../../../code/e56/e87_p4_eval.py) · [运行环境与锁](../../../code/e56/e87_p4.sh) |
+| 开发面板 | [地图与起点](e87_p4_maps.py) · [候选安全约束](../../../code/legacy_runs/e87_p4_safety.py) |
+| 策略 | [本地决策](../../../code/legacy_runs/e87_p4_agents.py) · [NTE](../../../code/legacy_runs/e87_p4_nte.py) · [训练](../../../code/legacy_runs/e87_p4_train.py) |
+| 价值学习 | [训练分支](../../../code/legacy_runs/e87_p4_branches.py) · [V1 排序](../../../code/legacy_runs/e87_p4_value.py) · [双机调度](../../../code/legacy_runs/e87_p4_value_run.py) |
+| 双机训练 | [采样分配](e87_p4_split.py) · [阶段验证](e87_p4_validate.py) |
+| 评测 | [评测入口](../../../code/legacy_runs/e87_p4_eval.py) · [运行环境与锁](e87_p4.sh) |
 | 测试 | [策略](../../../tests/E087/test_e87_p4_agents.py) · [NTE](../../../tests/E087/test_e87_p4_nte.py) · [安全](../../../tests/E087/test_e87_p4_safety.py) · [排序](../../../tests/E087/test_e87_p4_value.py) |
 
 ## 本机文件
 
-根目录为 `current/E系列实验输出/e56_1000_cruise/e87/body_r030/parallel4/`。
+根目录为 `current/experiments/E087/P04/`。
 
 - `development/verified.json` 记录 120 个开发起点，P05 继续引用这一组。
 - `value/manifest.json` 与 `value/fit/model.pt` 对应 V1 训练清单及权重。

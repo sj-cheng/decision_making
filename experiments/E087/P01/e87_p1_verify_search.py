@@ -11,7 +11,7 @@ import torch
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code" / "legacy_runs"))
 
 from e87_follow import sim, read, b2, PROTOCOL
 from e87_p1_diagnose import diagnose

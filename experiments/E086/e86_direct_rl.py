@@ -9,7 +9,7 @@ from torch import nn
 from torch.distributions import Categorical, Normal, Bernoulli, kl_divergence
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 from e86_direct import Actor, ROOT, WIDTH, verify, e, np
 from e86_data import m, cases, load, PREV, SEEDS

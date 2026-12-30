@@ -3,13 +3,18 @@ import os,sys,shutil,fcntl,subprocess
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
+
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E080"))
 
 import e80_e as E
 
 assert not E.IS_TITAN
 original=E.ROOT
-E.ROOT=E.OUT.parents[1]/'e81'/E.OUT.name/'B'
+from experiment_paths import output as experiment_output
+
+E.ROOT = experiment_output("E081") / "B"
 E.OWNED={8}
 E.final_k=lambda i:36
 E.torch.set_num_threads(1)

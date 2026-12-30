@@ -10,13 +10,15 @@ import torch
 import sys
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E073")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E073")]
 
 import e73_phase as old
 from network_search_positions import Setup
 
 base = old.base
-OUT = old.OUT.parents[1] / 'e74' / old.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E074/main")
 ARMS = ('original','reuse','rank','ambiguous','random_gate','student_point','side_point')
 
 

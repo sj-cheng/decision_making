@@ -3,10 +3,12 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
-from e80_peer import BASE,OUT as E80
-root=BASE/'e81/learned_hmcts32'
+from e80_peer import OUT as E80
+from experiment_paths import output as experiment_output
+
+root = experiment_output("E081")
 titan=(E80/'titan.node').exists()
 for g in ('CFGH' if titan else 'ABCDEFGH'):
     folder=root/g

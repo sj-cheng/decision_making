@@ -11,11 +11,13 @@ from torch.nn import functional as F
 
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e76_networks as e
 
-OUT = e.OUT.parents[1] / 'e77' / e.OUT.name / 'value'
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E077") / "value"
 KINDS = ('independent', 'additive', 'joint')
 SEEDS = (771, 772, 773)
 

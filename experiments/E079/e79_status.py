@@ -1,8 +1,13 @@
 """Read the E79 output tree without importing torch or starting a simulation."""
 import json
 from pathlib import Path
+import sys
 
-root=Path(__file__).resolve().parents[2]/'current/E系列实验输出/e56_1000_cruise/e79/learned_hmcts32'
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
+
+from experiment_paths import output as experiment_output
+
+root = experiment_output("E079")
 for path in sorted((root/'status').glob('*.json')):
     print(path.stem,json.loads(path.read_text()))
 for phase in ['archive','expanded']:

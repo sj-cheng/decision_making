@@ -3,9 +3,10 @@ import sys
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E083")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E083")]
 
 from e86_data import *
+from experiment_paths import output as experiment_output
 from e85_eval import RoutePlanner,trained
 from e83_ppo import norm,ppo
 from torch.distributions import Normal
@@ -59,7 +60,7 @@ def play(job,trial=False):
                 else:
                     j=(c['seed']+k+s)%19
                     if j:
-                        ck=OUT.parents[1]/'e83'/OUT.name/'SP'/'ckpt'/f'{771+(j-1)//6}_{1+(j-1)%6}.pt'
+                        ck=experiment_output("E083")/'SP'/'ckpt'/f'{771+(j-1)//6}_{1+(j-1)%6}.pt'
                         self.net.load_state_dict(load(ck)['evader'])
         sim.StudentEvader=Opponent
     try:tr=m.run(c,0 if g=='F8' else 2,ps,5 if trial else 80)

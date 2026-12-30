@@ -1,14 +1,14 @@
 # E87 圆车重采与重训
 
-[双机采集进度](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/rebuild_5hz_v1/progress.json) · [评测进度](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/rebuild_5hz_v1/evaluation/progress.json) · [完整组报告](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/rebuild_5hz_v1/evaluation/report.md)
+[双机采集进度](../../../current/experiments/E087/rebuild/progress.json) · [评测进度](../../../current/experiments/E087/rebuild/evaluation/progress.json) · [完整组报告](../../../current/experiments/E087/rebuild/evaluation/report.md)
 
 ## 2026 年 12 月 29 日结果
 
-[圆盘改造分析](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/rebuild_5hz_v1/analysis/report.md) · [同起点回放](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/rebuild_5hz_v1/analysis/replay.html)
+[圆盘改造分析](../../../current/experiments/E087/rebuild/analysis/report.md) · [同起点回放](../../../current/experiments/E087/rebuild/analysis/replay.html)
 
-采集、训练和 20 组新增评测均已完成。B2 同一批 600 局，质点旧权重双捕 501 局，圆盘旧权重 420 局，圆盘重训 R4 为 381 局。圆盘旧权重与重训模型在首捕后接近目标却未捕获的情况见[逐局统计](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/rebuild_5hz_v1/analysis/closing.csv)。统计仅包含在 30 秒内完成首捕的局。
+采集、训练和 20 组新增评测均已完成。B2 同一批 600 局，质点旧权重双捕 501 局，圆盘旧权重 420 局，圆盘重训 R4 为 381 局。圆盘旧权重与重训模型在首捕后接近目标却未捕获的情况见[逐局统计](../../../current/experiments/E087/rebuild/analysis/closing.csv)。统计仅包含在 30 秒内完成首捕的局。
 
-分析只读原始结果。在主机用 [逐局配对](e87_r_diagnostics.py)、[离线预测](e87_r_predictions.py)、[收尾与回放](e87_r_closing.py) 依次生成分析数据。另在 Titan 的 `rebuild_5hz_v1/` 下执行[教师对照](e87_r_demonstrations.py)，或通过[调度脚本](../../../code/e56/e87_r.sh)启动并由它切换至该目录，将标准输出存入主机的 analysis/demos.json。人工解读保存在 analysis/report.md。
+分析只读原始结果。在主机用 [逐局配对](e87_r_diagnostics.py)、[离线预测](e87_r_predictions.py)、[收尾与回放](e87_r_closing.py) 依次生成分析数据。另在 Titan 的 `rebuild_5hz_v1/` 下执行[教师对照](e87_r_demonstrations.py)，或通过[调度脚本](e87_r.sh)启动并由它切换至该目录，将标准输出存入主机的 analysis/demos.json。人工解读保存在 analysis/report.md。
 
 ## 口径
 
@@ -16,11 +16,11 @@
 
 重用原 E79、E84、E85 的 5,000 张训练地图和 50,000 个开局，验证另有 5 张地图、50 局。重采使用原 set8 分布式教师，局部候选按原评分选取，首选受阻时按分值尝试其余候选，再用 B2 圆车避让和停车保护。对手使用 32 次模拟的 HMCTS。四车半径 0.30 米，中心距严格小于 1 米且无遮挡时捕获，被捕车在场内停车。逐局复核 100 Hz 轨迹、制动、净距与捕获时刻。仿真器有全局冲突否决。仅保留训练需要的每车每秒 432 维输入、事件和诊断摘要，评测另存完整轨迹。
 
-[清单](../../../code/e56/e87_r_maps.py)在两机核对原始世界哈希和起点。训练案例 e85u10000_458_s06 的 P1 初始静态净距为 0.03269 毫米，低于 0.0385 毫米的离散化余量，仅在本轮副本中向外移 0.01 毫米。旧地图、验证和评测起点均未更改。
+[清单](../../../code/legacy_runs/e87_r_maps.py)在两机核对原始世界哈希和起点。训练案例 e85u10000_458_s06 的 P1 初始静态净距为 0.03269 毫米，低于 0.0385 毫米的离散化余量，仅在本轮副本中向外移 0.01 毫米。旧地图、验证和评测起点均未更改。
 
 ## 训练
 
-[采集器](../../../code/e56/e87_r_collect.py)按唯一编号分工。[分配与同步](../../../code/e56/e87_r_dispatch.py)根据两机剩余队列调度，每局保留 host、index、run 和输入哈希。[缓存](../../../code/e56/e87_r_cache.py)按原始顺序等待所有已分配开局，按验证、前 5,000 局、前 20,000 局、全部 50,000 局分段封存。仅使用原始 E86 训练器允许的完整四秒标签。采集后续数据时并行训练已齐的小规模组。
+[采集器](../../../code/legacy_runs/e87_r_collect.py)按唯一编号分工。[分配与同步](e87_r_dispatch.py)根据两机剩余队列调度，每局保留 host、index、run 和输入哈希。[GPU 排程](e87_r_gpu.py)负责 R4 拟合。[缓存](e87_r_cache.py)按原始顺序等待所有已分配开局，按验证、前 5,000 局、前 20,000 局、全部 50,000 局分段封存。仅使用原始 E86 训练器允许的完整四秒标签。采集后续数据时并行训练已齐的小规模组。
 
 | 组别 | 来源 | 训练局数 | 每种子更新步数 | 每隔多少步验证 |
 |---|---|---:|---:|---:|
@@ -32,11 +32,11 @@
 | R5 | E86 A7 Transformer | 50,000 | 300,000 | 1,000 |
 | R6 | E85 B1 | 5,000 | 30,000 | 500 |
 
-[训练器](../../../code/e56/e87_r_fit.py)按 771、772、773 三个种子独立初始化，每批 256 条，AdamW 学习率 0.0004，梯度范数上限 2，回归四秒位移。第一步也验证，按最小验证损失保留模型。R6 与 R1 共享前 30,000 步，单独选模。R3 取 R4 前 100,000 步中最佳模型。R5 用 Titan 的三张卡，R4 在主机按空闲 GPU 动态分配，无可用卡时可在 Titan 对应 R5 完成后接续。
+[训练器](e87_r_fit.py)按 771、772、773 三个种子独立初始化，每批 256 条，AdamW 学习率 0.0004，梯度范数上限 2，回归四秒位移。第一步也验证，按最小验证损失保留模型。R6 与 R1 共享前 30,000 步，单独选模。R3 取 R4 前 100,000 步中最佳模型。R5 用 Titan 的三张卡，R4 在主机按空闲 GPU 动态分配，无可用卡时可在 Titan 对应 R5 完成后接续。
 
 ## 评测
 
-[评测器](../../../code/e56/e87_r_eval.py)统一在主机运行，复用首批的 20 张开发图、200 个起点、3 个种子，每组 600 局，80 秒上限。覆盖 E87 首批双捕率达到 80% 的六组和 E86 C12 的 E87 复现配置 A4。以下配置名沿用 E87 第一批。
+[评测器](../../../code/legacy_runs/e87_r_eval.py)统一在主机运行，复用首批的 20 张开发图、200 个起点、3 个种子，每组 600 局，80 秒上限。覆盖 E87 首批双捕率达到 80% 的六组和 E86 C12 的 E87 复现配置 A4。以下配置名沿用 E87 第一批。
 
 | 权重 | 5 Hz 基础 | 5 Hz 带目标或轨迹 | 零通信 | 10 Hz 带轨迹 |
 |---|---|---|---|---|
@@ -52,3 +52,5 @@
 ## 运行与检查
 
 两个主机的 tmux 会话以 e87R5 开头。主机的 queue 分发任务，双机的 collect 和 cache 采集并生成缓存。Titan 的 fit0、fit1、fit2 依次运行 R1 含 R6、R2、R5。主机 gpu 调度 R4 含 R3，eval 优先执行已就绪的模型。日志在本轮目录 logs，主机 remote_status 镜像 Titan 的训练状态。训练每 5,000 步保存恢复点，模型导出后自动纳入评测。progress.json 的 training 统计已同步的训练局数，ready_train 统计从头开始连续完成的训练局数。两者差值来自未结束的早期开局。
+
+从 Titan 补回的早期重采辅助脚本：[e87_r_speed.py](e87_r_speed.py)（教师相机快路径与缓存，保留原字节摘要）和 [e87_r_transition.sh](e87_r_transition.sh)（已重定位至当前目录）。

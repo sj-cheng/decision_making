@@ -1,6 +1,6 @@
 # E84 双机训练记录
 
-正式测试固定 E79 的 20 张地图、200 个出生点、80 秒，训练种子为 771、772、773。训练、验证与测试地图隔离。E79 测试集已多次使用，只作开发评测。H 单独评价替代对手，其余正式测试统一使用原 32 次搜索逃跑者。不能拿 H 的双捕率作为追击者增益。主机和 Titan 分组独占。每台机器在仓库根目录运行 `python3 experiments/E084/e84_status.py`，在 tmux 的 E84 会话查看运行状态。输出与日志位于 `current/E系列实验输出/e56_1000_cruise/e84/learned_hmcts32`。
+正式测试固定 E79 的 20 张地图、200 个出生点、80 秒，训练种子为 771、772、773。训练、验证与测试地图隔离。E79 测试集已多次使用，只作开发评测。H 单独评价替代对手，其余正式测试统一使用原 32 次搜索逃跑者。不能拿 H 的双捕率作为追击者增益。主机和 Titan 分组独占。每台机器在仓库根目录运行 `python3 experiments/E084/e84_status.py`，在 tmux 的 E84 会话查看运行状态。输出与日志位于 `current/experiments/E084/learned_hmcts32`。
 
 | 主机核 | 队列 | 内容 |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 A、C、D、G 使用原 250 个训练起点，每轮每种子采 32 局，整局小批量为 8，最多 4 个 epoch，KL 超限提前结束。C、D、G 保留新增 4、12 万步两个档位。A 延续优化器，其余方法只加载预训练策略。D3 只学习使用已收到的消息。G2 使用固定的 E83 对手池。训练不使用测试结果。B 的四个大模型先各跑 250 起点的 2 万次更新，再按数据依赖使用扩充集。价值 E1–E4 先对 10、20、40、80 秒内双捕、相对收益、联合动作和集成不确定性做离线诊断。用真实队友备选动作只评估训练上限，不进入分布式执行。
 
-重启时保持既有 CPU 分区，使用单线程 BLAS、OMP 和 NUMBA，DM_SIM_SCRATCH 设为 /dev/shm，Titan 用 decision-making 环境。两机均从 code/e56 执行。PPO 命令为 `python -u ../../experiments/E084/e84_train.py A`、`python -u ../../experiments/E084/e84_train.py C1 C2 C3 C4`、`python -u ../../experiments/E084/e84_train.py D1 D2 D3 D4` 和 `E83_GPU=2 python -u ../../experiments/E084/e84_train.py G1 G2 G3`。数据与重复分支分别为 `python -u e84_data.py collect` 和 `python -u ../../experiments/E084/e84_repeat.py`。GPU 训练按卡号设置 CUDA_VISIBLE_DEVICES，使用 `python -u e84_pretrain.py train 771` 和 `python -u ../../experiments/E084/e84_value.py train 771`，另两卡替换种子。主机 H 对应 `../../experiments/E084/e84_speed.py`、`../../experiments/E084/e84_batch.py`，Titan 搜索对应 `../../experiments/E084/e84_eval.py F`，两机各自用 `../../experiments/E084/e84_eval.py queue` 消费本机就绪检查点。正式输出按主机分别保留，全部结束后再归档。
+重启时保持既有 CPU 分区，使用单线程 BLAS、OMP 和 NUMBA，DM_SIM_SCRATCH 设为 /dev/shm，Titan 用 decision-making 环境。两机均从 code/legacy_runs 执行。PPO 命令为 `python -u ../../experiments/E084/e84_train.py A`、`python -u ../../experiments/E084/e84_train.py C1 C2 C3 C4`、`python -u ../../experiments/E084/e84_train.py D1 D2 D3 D4` 和 `E83_GPU=2 python -u ../../experiments/E084/e84_train.py G1 G2 G3`。数据与重复分支分别为 `python -u e84_data.py collect` 和 `python -u ../../experiments/E084/e84_repeat.py`。GPU 训练按卡号设置 CUDA_VISIBLE_DEVICES，使用 `python -u e84_pretrain.py train 771` 和 `python -u ../../experiments/E084/e84_value.py train 771`，另两卡替换种子。主机 H 对应 `../../experiments/E084/e84_speed.py`、`../../experiments/E084/e84_batch.py`，Titan 搜索对应 `../../experiments/E084/e84_eval.py F`，两机各自用 `../../experiments/E084/e84_eval.py queue` 消费本机就绪检查点。正式输出按主机分别保留，全部结束后再归档。
 
 ## E84 在线 CPU 调度
 
@@ -27,4 +27,4 @@ A、C、D、G 使用原 250 个训练起点，每轮每种子采 32 局，整局
 
 进入上文输出目录，运行 `cat logs/elastic.json` 查看 CPU 数、空闲核估计、正在交接的旧进程、当前并行和等待局数。每分钟汇总到 `logs/elastic.log`。首次交接只向旧调度父进程发送一次 SIGINT，旧子进程会继续完成已提交的整批。交接期间旧日志停止更新，旧父进程结束时可能记录 KeyboardInterrupt。用输出文件数检查进度。新调度等对应旧进程退出再接管，保留原分组锁、检查点和已保存的逐局文件。未标记完成的评测会复查文件并补缺。
 
-日后确认原进程已退出后，可在两机各自的原 conda 环境、code/e56 目录下运行 `python -u ../../experiments/E084/e84_elastic.py` 恢复，不重复使用首次交接的 PID。Titan 训练沿用 E83_GPU=2。全队列完成后程序自动退出。不要同时运行旧的独立队列。调度改变了并发负载，正式部署耗时需独立计时。
+日后确认原进程已退出后，可在两机各自的原 conda 环境、code/legacy_runs 目录下运行 `python -u ../../experiments/E084/e84_elastic.py` 恢复，不重复使用首次交接的 PID。Titan 训练沿用 E83_GPU=2。全队列完成后程序自动退出。不要同时运行旧的独立队列。调度改变了并发负载，正式部署耗时需独立计时。

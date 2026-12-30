@@ -12,7 +12,8 @@ import torch
 from torch.nn import functional as F
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+_REPO = Path(__file__).resolve().parents[2]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E058")]
 
 import direct_waypoint_rl as bc
 from advanced_network_runs import TRAIN

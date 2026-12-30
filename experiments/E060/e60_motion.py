@@ -13,7 +13,7 @@ from torch.nn import functional as F
 import sys
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E059")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E058", "experiments/E059")]
 
 from advanced_network_runs import BASE, TRAIN, VALID
 from attention_diffusion_experiment import Attention
@@ -37,7 +37,9 @@ from solvers.e50_distributed_geometry import evaluate_minco_endpoint, reachable_
 from solvers.e50_distributed_runtime import LocalPlan
 from solvers.e52_hmcts import LocalSnapshot
 
-OUT = E59.parent.parent / "e60" / E59.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E060")
 SPEED = 1.125
 ACC = 1.5
 DURATION = 2.0

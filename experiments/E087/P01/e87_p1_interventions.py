@@ -2,10 +2,13 @@
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import sys
 import json
 
-BODY = Path(__file__).resolve().parents[3]/'current/E系列实验输出/e56_1000_cruise/e87/body_r030'
-OUT = BODY/'followup_v1/search_expand_v1'
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "experiments"))
+from E087.locations import stage
+
+OUT = stage("P01")/'search_expand_v1'
 P = ('P0','P1')
 
 
@@ -39,12 +42,12 @@ def episode(path):
 
 
 def main():
-    primary=BODY/'followup_v1/P1'
+    primary=stage("P01")/'P1'
     cases=read(primary/'manifest.json')['keys']
-    rooms={'B2':BODY/'B2_600_v2/episodes','B3':BODY/'rebuild_5hz_v1/evaluation/oldA4_B3',
-           'R4':BODY/'rebuild_5hz_v1/evaluation/R4_B2','safe05':BODY/'P0_screen_v1/episodes/safe05',
+    rooms={'B2':stage("B2/evaluation")/'episodes','B3':stage("rebuild")/'evaluation/oldA4_B3',
+           'R4':stage("rebuild")/'evaluation/R4_B2','safe05':stage("P00")/'episodes/safe05',
            'common':primary/'P1-local-disc-common-v1/B2-common'}
-    pilot=read(BODY/'P0_screen_v1/manifest.json')['keys']
+    pilot=read(stage("P00")/'manifest.json')['keys']
     summaries={}
     table={}
     for name,folder in rooms.items():

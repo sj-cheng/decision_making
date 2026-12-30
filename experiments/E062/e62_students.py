@@ -117,7 +117,7 @@ class Policy(motion.DirectMenu):
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 def collect(task):
     case,seed,epoch,idx,path=task

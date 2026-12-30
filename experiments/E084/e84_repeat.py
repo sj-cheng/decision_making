@@ -2,9 +2,12 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 from e84_data import *
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E083"))
+
 import e83_branch as branch
 
 def replay(job,k):

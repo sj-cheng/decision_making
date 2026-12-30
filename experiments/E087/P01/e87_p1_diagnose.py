@@ -12,7 +12,7 @@ import torch
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 from e87_follow import ROOT, P1, PROTOCOL, sim, b2, read, methods
 import e87_body_motion as motion

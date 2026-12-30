@@ -1,12 +1,14 @@
 from pathlib import Path
 import sys
 
-_CRUISE = Path(__file__).resolve().parents[2] / "code" / "e56"
+_CRUISE = Path(__file__).resolve().parents[2] / "code" / "legacy_runs"
 sys.path.insert(0, str(_CRUISE))
 
-from e80_peer import OUT as old,CASES
+from e80_peer import CASES
 import json, csv,numpy as np
-root=old.parents[1]/'e82'/old.name
+from experiment_paths import output as experiment_output
+
+root = experiment_output("E082")
 cs=sorted(json.loads((CASES/'cases.json').read_text()),key=lambda c:(c['layout'],c['case']))
 assert [c['layout'] for c in cs]==list(np.repeat(np.arange(20),10))
 summary=json.loads((root/'complete.json').read_text())
@@ -19,8 +21,8 @@ for g in ['zero','comm','il','E8','81G','81H','81E']+list("ABCDEFHIJKL"):
  rows=[]
  for s in (771,772,773):
     if g in ('zero','comm','il'):p=CASES.parent/'results'/({'zero':'set8_p0','comm':'set8_p2','il':f'il_{s}_p2'}[g])
-    elif g=='E8':p=old/'E/results'/f'E8_{s}'
-    elif g.startswith('81'):p=root.parents[1]/'e81'/root.name/g[-1]/'results'/f'{g[-1]}_{s}'
+    elif g=='E8':p=experiment_output('E080')/'E/results'/f'E8_{s}'
+    elif g.startswith('81'):p=experiment_output("E081")/g[-1]/'results'/f'{g[-1]}_{s}'
     else:p=root/g/'results'/f'{g}_{s}'
     assert len(list(p.glob("*.json")))==200
     for c in cs:

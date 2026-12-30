@@ -7,7 +7,9 @@ import numpy as np
 from PIL import GifImagePlugin, Image, ImageDraw, ImageFont
 
 ARCHIVE = Path(__file__).resolve().parents[2] / 'current/E系列实验输出'
-ROOT = ARCHIVE / 'e56_network_screen'
+ROOT = ARCHIVE.parent / 'E056/network_screen'
+if not ROOT.exists():
+    ROOT = ARCHIVE / 'e56_network_screen'
 RUN = ROOT / 'cruise_ab_150'
 BASELINE = ROOT / 'd070c02b0be6ad33/1.50_none_256'
 REFERENCE = ARCHIVE / 'e52_combined_20261118/shared_motion_v15_both_waypoint/e52_both_waypoint_dense_00_AB_25fps.gif'

@@ -7,12 +7,10 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 from e87_body_replay import load_run
-from e87_p0_report import ROOT, matched_keys
-
-OUT = ROOT/'P0_screen_v1'
+from e87_p0_report import OUT, matched_keys
 
 
 def verify(path):

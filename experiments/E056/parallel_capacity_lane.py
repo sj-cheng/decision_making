@@ -9,7 +9,7 @@ from pathlib import Path
 import torch
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
 from network_geometry_experiment import data
 from network_scale_trials import OUT, SEEDS, batch, fit, model_folder

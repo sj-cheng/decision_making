@@ -2,12 +2,14 @@
 import sys,subprocess as sp,shlex,time,json,hashlib,fcntl
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
 
-from e80_peer import ROOT,BASE,CASES
+from e80_peer import ROOT,CASES
 import numpy as np
 
-OUT=BASE/'e82/learned_hmcts32'
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E082", historical=True)
 SSH=['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o',
      'UserKnownHostsFile='+str(Path.home()/'.ssh/e80_known_hosts'),
      '-o','ConnectTimeout=10','-o','ServerAliveInterval=30','-o','ServerAliveCountMax=3']

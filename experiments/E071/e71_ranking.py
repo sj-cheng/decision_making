@@ -11,14 +11,16 @@ from torch import nn
 from torch.nn import functional as F
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E062", "experiments/E070")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E062", "experiments/E070")]
 
 import e70_selective as previous
 from e59_search import read, save, paired
 from e62_followup import _legal
 
 base = previous.prev
-OUT = previous.OUT.parents[1] / 'e71' / previous.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E071/main")
 DEV = read(previous.last.CASES)
 SOURCES = base.TRAIN + base.VALID
 

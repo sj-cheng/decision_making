@@ -1,7 +1,12 @@
 """Quick status without initializing CUDA or importing the simulator."""
 from pathlib import Path
+import sys
 import collections
-root=Path(__file__).resolve().parents[2]/'current/E系列实验输出/e56_1000_cruise/e80/learned_hmcts32'
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code/legacy_runs"))
+
+from experiment_paths import output as experiment_output
+
+root = experiment_output("E080")
 def count(pattern):return sum(1 for _ in root.glob(pattern))
 for label,pattern,total in [('A','results/A*/*.json',1200),('probes','probes/*/*.json',1000),
                             ('D-off','results/off_*/*.json',600)]:

@@ -5,10 +5,16 @@ import io
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
+import sys
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3] / 'current/E系列实验输出/e56_1000_cruise/e87/body_r030'
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "experiments"))
+from E087.locations import BODY, CURRENT, stage
+
+# e87_follow_report imports ROOT to locate historical sibling directories.
+ROOT = CURRENT / BODY
+OUT = stage("P00")
 LABELS = {'B2': 'B2 圆形车体', 'safe05': '避障 5 cm', 'safe10': '避障 10 cm',
           'intercept': '分工拦截', 'joint05': '避障 5 cm + 拦截'}
 MATCH = ('case', 'case_seed', 'seed', 'layout', 'map_hash', 'checkpoint_sha256',
@@ -242,10 +248,14 @@ def report(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('out', type=Path, nargs='?', default=ROOT/'P0_screen_v1')
+    parser.add_argument('out', type=Path, nargs='?', default=OUT)
     args = parser.parse_args()
     out = args.out
-    rows = read_panel(out, out.parent/'B2_600_v2')
+    if out == OUT:
+        baseline = stage("B2/evaluation")
+    else:
+        baseline = out.parent / ('B2/evaluation' if out.name == 'P00' else 'B2_600_v2')
+    rows = read_panel(out, baseline)
     samples = np.random.default_rng(BOOT_SEED).integers(0, 20, size=(BOOTSTRAPS, 20))
     data = dict(bootstrap_seed=BOOT_SEED, bootstrap_repeats=BOOTSTRAPS,
                 arms={k: aggregate(r) for k, r in rows.items()},

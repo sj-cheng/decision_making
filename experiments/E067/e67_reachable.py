@@ -9,14 +9,16 @@ from torch.nn import functional as F
 
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e66_advantage as last
 from e59_search import paired, parallel, read, save
 
 prev = last.prev
 motion = prev.old.motion
-OUT = last.OUT.parents[1] / "e67" / last.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E067")
 GEOM = ("base", "frame", "frame_gate", "intent", "intent_gate")
 DIRECT = ("raw", "clip", "menu", "trained_clip", "continued_clip")
 WEIGHTS = last.OUT / "models/hist_modes/best.pt"

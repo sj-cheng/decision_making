@@ -8,7 +8,7 @@ import numpy as np
 import torch
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "code/legacy_runs"))
 
 import e87_p5_nte_train as train
 from e87_p5_nte_train import r
@@ -44,7 +44,7 @@ def check(seed):
 
 
 if __name__ == '__main__':
-    os.chdir(Path(__file__).resolve().parents[3] / "code/e56")
+    os.chdir(Path(__file__).resolve().parents[3] / "code/legacy_runs")
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     with tempfile.TemporaryDirectory(dir='/dev/shm') as folder, patch.object(train, 'ROOT', Path(folder)):

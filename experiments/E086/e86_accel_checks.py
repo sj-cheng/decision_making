@@ -1,10 +1,10 @@
-"""Standalone correctness checks, run from e56 with E85_FAST_CPU=1."""
+"""Standalone correctness checks, run from code/legacy_runs with E85_FAST_CPU=1."""
 
 import numpy as np
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e86_data  # sets up simulator imports and fast CPU path
 from e86_accel import CameraGimbalTracker,visibility,endpoint,ev

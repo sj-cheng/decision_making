@@ -11,12 +11,14 @@ from torch.nn import functional as F
 import sys
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e76_networks as e
 
 R = e.reachable
-OUT = e.OUT.parents[1] / 'e77' / e.b.OUT.name / 'motion'
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E077") / "motion"
 ARMS = ('motion_small', 'motion_transformer')
 SEEDS = (771, 772, 773)
 TAGS = [f'{arm}_{seed}' for arm in ARMS for seed in SEEDS]

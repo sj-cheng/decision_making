@@ -3,7 +3,7 @@ from concurrent.futures import ProcessPoolExecutor,as_completed
 import os,sys,fcntl,subprocess
 from pathlib import Path
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 from e82_models import Policy,OUT,SEEDS,IS_TITAN,e,m,torch,nn,np,F,device,causal
 from e82_eval import Planner

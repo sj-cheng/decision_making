@@ -126,7 +126,7 @@ def main():
     for key in ('OPENBLAS','OMP','MKL','NUMBA','NUMEXPR'):
         os.environ[key+'_NUM_THREADS'] = '1'
     os.environ['DM_SIM_SCRATCH'] = '/dev/shm'
-    os.chdir(Path(__file__).resolve().parents[2] / "code/e56")
+    os.chdir(Path(__file__).resolve().parents[2] / "code/legacy_runs")
     import e84_eval as ev
     import e84_train as tr
     weights = dict(G=34, eval=22) if ev.IS_TITAN else dict(A=40,C=20,D=22,eval=14)

@@ -8,7 +8,7 @@ import numpy as np
 import sys
 
 _REPO = Path(__file__).resolve().parents[2]
-sys.path[1:1] = [str(_REPO / folder) for folder in ("code/e56", "experiments/E062")]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experiments/E062")]
 
 from e62_followup import cases, motion, play
 from e59_search import parallel, read, save, paired
@@ -16,7 +16,9 @@ from network_search_positions import outcome
 from solvers.e54_joint_search import joint_plans, root_states
 from solvers.e54_pursuer_coordination import coordinate
 
-OUT = motion.OUT.parents[1]/"e64"/motion.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E064")
 ARMS = ("distributed","pooled_local","pooled_joint","oracle_joint")
 
 

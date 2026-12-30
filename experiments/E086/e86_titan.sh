@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
-cd "$(dirname "$0")/../../code/e56"
-base=$(realpath ../../current/E*/e56_1000*/e86/learned_hmcts32)
+cd "$(dirname "$0")/../../code/legacy_runs"
+base=$(python3 experiment_paths.py E086)
 [[ $base == /data1/* ]]
 for i in 0 1 2;do
  s=$((771+i))
@@ -18,6 +18,6 @@ for i in 0 1 2;do
   ((todo)) || continue
   name=E86-$lane$s
   flock -n "$base/$lane$s.lock" -c true || continue
-  tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" "bash e86.sh $lane$s $cpu-$((cpu+1)) train $i e86_fit.py $s $args"
+  tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" "bash ../../experiments/E086/e86.sh $lane$s $cpu-$((cpu+1)) train $i e86_fit.py $s $args"
  done
 done

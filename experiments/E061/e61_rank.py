@@ -10,7 +10,7 @@ from torch.nn import functional as F
 
 import sys
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E060"))
 
@@ -22,7 +22,9 @@ from network_geometry_experiment import encode
 from solvers.e50_distributed_geometry import evaluate_minco_endpoint
 from solvers.e52_hmcts import LocalSnapshot
 
-OUT = prev.OUT.parents[1] / "e61" / prev.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E061")
 
 
 def ranker():

@@ -9,11 +9,13 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import torch
 
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "e56"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "code" / "legacy_runs"))
 
 import e77_actor as a
 e=a.e
-OUT=a.OUT.parents[1]/'e78_zero_comm'/a.OUT.name
+from experiment_paths import output as experiment_output
+
+OUT = experiment_output("E078")
 ARMS=['reuse8','set8','hmcts256d8','set8_mail']+[f'{kind}_{s}' for kind in ('teacher','refine_il','refine_ppo') for s in a.SEEDS]
 
 
