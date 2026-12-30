@@ -431,7 +431,7 @@ code/e56/network_scale_trials.py	experiments/E056/network_scale_trials.py
 code/e56/network_search_positions.py	experiments/E058/network_search_positions.py
 code/e56/run_1000_cruise.py	experiments/E056/run_1000_cruise.py
 code/e56/start_e56.py	code/legacy_runs/start_e56.py
-titan:code/e56/e87_r_speed.py	experiments/E087/rebuild/e87_r_speed.py
+titan:code/e56/e87_r_speed.py	experiments/E087/rebuild_trial/e87_r_speed.py
 titan:code/e56/e87_r_transition.sh	experiments/E087/rebuild/e87_r_transition.sh
 current/memory_observation_v1	current/memory_observation/v1
 current/memory_observation_v2	current/memory_observation/v2

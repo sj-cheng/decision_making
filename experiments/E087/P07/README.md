@@ -33,3 +33,5 @@ python experiments/E087/P07/results_view.py
 ```
 
 [逐局读取和一致性检查](inspect_results.py) · [地图配对重采样](summarize.py) · [固定候选的包龄扰动](age_probe.py) · [交互图生成](results_view.py)。包龄扰动额外需要 P05 的 771、772、773 三份原始模型及内部验证元数据。
+
+[追溯早期计划](../../../docs/git.md#p07-早期计划) · [从 Git 恢复正式快照及后续脚本](../../../docs/git.md#恢复-p07-和-p08-的运行目录源码)

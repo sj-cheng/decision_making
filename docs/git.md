@@ -89,3 +89,23 @@ python scripts/restore_analysis.py P03 P04 P05 --apply
 | [P03](../experiments/E087/P03/README.md) | `parallel3/analysis/`。`audit_samples.py` 在副机 `parallel3/` 读取训练记录。`audit_execution.py`、`audit_pierson.py`、`audit_probes.py` 的工作目录为 `code/legacy_runs/`，其余从 `analysis/` 使用。 |
 | [P04](../experiments/E087/P04/README.md) | `parallel4/analysis/`。配对还需要 P03 的 `analysis/external.csv`。 |
 | [P05](../experiments/E087/P05/README.md) | `parallel5/analysis/`。比较还需要 P04 的 `analysis/episodes.csv`，生成报告需同目录的 HTML 模板。 |
+
+## 恢复 P07 和 P08 的运行目录源码
+
+[恢复工具](../scripts/restore_e87_sources.py)适用于 P07 的 `20261230_1048` 和 P08 的 `20261230_1410`。需要带有 `1324684` 和 `443e9a7` 的完整 Git 历史。上文独立检出用于追溯早期计划。以下操作直接还原运行目录的 Python 与 Shell 文件，适合比对正式快照。
+
+```bash
+# 不指定输出目录时只核对 Git 中的代码
+python scripts/restore_e87_sources.py P07
+python scripts/restore_e87_sources.py P08
+# 新建独立副本，可另加 --plan /path/to/meta/plan.json 对照当次计划
+work=$(mktemp -d)
+python scripts/restore_e87_sources.py P07 --output "$work/parallel7/runs/20261230_1048"
+python scripts/restore_e87_sources.py P08 --output "$work/parallel8/runs/20261230_1410"
+python scripts/restore_e87_sources.py P08 --titan --output "$work/titan/parallel8/runs/20261230_1410"
+```
+
+- P07 初始快照含 878 个脚本，另有 `post/review.py` 和 `post/relay.py`。P08 初始快照在 P07 基础上补入 `communication.py`、`run.sh`、`schedule_p08.py`，共 881 个脚本。工具以原计划中这部分相对路径与文件摘要的汇总值校验 Git 源码。
+- P08 主机另外保存 17 个后续脚本于 `post/`。通信入口是 `snapshot/experiments/E087/P08/run.sh`。不要在主机归档的 `post/` 下直接执行 `titan.sh`。
+- P08 的 `--titan` 会把 `titan.sh`、`baselines.py`、`probe.py`、`probe_curve.py` 放在 `launch/experiments/E087/P08/`，从这里向上四层正好是本次运行目录。`launch/experiments/E087/P07` 指向冻结的 P07 脚本。`post/split.sh` 保持原位，`post/` 下三个 Python 相对链接让分流采样与探针检查读到同一版本。额外文件均在 `snapshot/` 外。此布局按脚本推导，已在本机核对目录与导入位置，未登录 Titan 验证。
+- 工具拒绝写入已存在的输出目录，不会运行实验或连接副机。部署时需另行恢复 `inputs/`、`meta/`、`models/`、第三方快照、编译产物与其他非脚本材料，保留相邻的 `parallel3/libs/` 和 P07 记录。按原机区分 `/data1/`、`/data2/`。核对完整 `meta/plan.json` 后再使用。
