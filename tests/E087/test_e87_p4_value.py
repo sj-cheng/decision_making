@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56'), str(Path(__file__).resolve().parent)]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs'), str(Path(__file__).resolve().parent)]
 
 import e87_p4_value as v
 from test_e87_p4_safety import obs, request, propose

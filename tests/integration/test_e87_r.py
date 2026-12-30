@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs'), str(CODE.parent / 'experiments/E087/rebuild')]
 
 import e87_r_fit as fit
 from e87_r_maps import OUT,sha,write,read

@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs')]
 
 import e87_p5_policy as p5
 from solvers.e50_distributed_runtime import AgentObservation, PeerMessage

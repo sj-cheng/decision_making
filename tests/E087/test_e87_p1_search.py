@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import numpy as np
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs')]
 
 from e87_p1.planar.test_transforms import observation
 from e87_p1_search import BASES, Search, bounded_direction

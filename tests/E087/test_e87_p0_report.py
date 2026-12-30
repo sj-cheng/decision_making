@@ -8,7 +8,7 @@ from contextlib import nullcontext
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'code/e56'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'code/legacy_runs'))
 
 sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E087/P00"))
 

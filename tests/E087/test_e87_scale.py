@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs')]
 
 from e87_joint_teacher import Routes,choose_pair,ranking,hold,BUFFER
 from e87_scale_train import Replay,objective,STAGES

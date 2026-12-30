@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs')]
 
 from e87_body import advance, create_environment, sensed_cars, neighbours
 from e87_body_motion import HZ, SPEED, Request, hold, remainder, reserve, simulator_veto, verify

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs')]
 
 sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E084"))
 

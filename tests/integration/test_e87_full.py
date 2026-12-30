@@ -7,7 +7,7 @@ from unittest.mock import patch
 import torch
 
 CODE = Path(__file__).resolve().parents[2] / 'code'
-sys.path[:0] = [str(CODE), str(CODE / 'e56')]
+sys.path[:0] = [str(CODE), str(CODE / 'legacy_runs')]
 
 from e87_full_eval import SwitchingCar, P0Car, panel, SCREEN, read
 from e87_full_train import team_loss
