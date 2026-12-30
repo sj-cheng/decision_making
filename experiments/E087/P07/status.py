@@ -3,8 +3,12 @@ import argparse
 import json
 import time
 from pathlib import Path
+import sys
 
-ROOT=Path(__file__).resolve().parents[3]/'current/E系列实验输出/e56_1000_cruise/e87/body_r030/parallel7'
+sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "experiments"))
+from E087.locations import stage
+
+ROOT = stage("P07")
 LINES=dict(clearance='A 安全余量',peer='B 队友信息',feedback='C 连续决策',ppo='D 外部策略',communication='E 通信压力')
 
 
