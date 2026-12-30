@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E87 · 独立测试与追捕回放</title>
+<style>
+:root{--green:#007661;--blue:#2458a9;--gold:#c25b16;--ink:#172f42;--dim:#53697a}*{box-sizing:border-box}
+body{font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#eff4f6;color:var(--ink);margin:0}
+main{max-width:1000px;margin:auto;padding:32px 20px}
+header{margin:0 4px 22px}header small{color:var(--green);letter-spacing:1px;font-weight:700}h1{font-size:clamp(23px,4vw,31px);margin:6px 0 2px}h2{font-size:20px;margin:0}
+p{color:var(--dim);margin:5px 0 16px}section{border:1px solid #d6e1e7;border-radius:16px;margin:16px 0;padding:22px 26px;background:white}
+.row,.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.legend{justify-content:flex-start;margin:8px 0;color:var(--dim);font-size:14px}
+select,button{border:1px solid #bed1da;background:white;border-radius:7px;color:var(--ink);font:inherit;font-size:14px;padding:5px 9px;cursor:pointer}
+input{flex:1;min-width:110px;accent-color:var(--green);cursor:pointer}button:hover{background:#e8f6f1}button#play{background:var(--green);color:white;min-width:70px}
+#result{background:#edf7f4;margin-top:12px;padding:10px 12px;border-radius:8px;font-weight:600}
+svg,canvas{display:block;width:100%;height:auto}
+svg{font:15px system-ui}#graph{margin:12px 0}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:9px 0 16px}
+.boards article{background:#f5f8fa;padding:10px 12px;border-radius:10px}
+canvas{margin:6px 0}#brief{margin:8px 0}.caption{font-size:13px;color:var(--dim);min-height:25px}
+#tick,#th{min-width:74px;font-weight:650}.tiny{font-size:13px;margin:10px 0 0}
+@media(max-width:570px){section{padding:14px}main{padding:17px 8px}.boards{gap:6px}.boards article{padding:5px}svg{font-size:18px}.legend{font-size:12px}.row{gap:6px}.caption{font-size:11px;min-height:40px}}
+</style>
+<main><header><small>E87　/　05　　20 张独立地图 · 每图 10 个起点 · 3 个种子</small><h1>捕得更快，离障碍还有多远？</h1>
+<p>每种方法 600 局，时限 80 秒。上图比较同一批实测轨迹，下方可以同步回放同一起点的两种方法。</p></header>
+<section>
+<div class="row"><h2>满足净距条件的双捕局数</h2><select id="mode" aria-label="否决口径"><option>全部双捕</option><option selected>追方全程无否决双捕</option><option>四车全程无否决双捕</option></select></div>
+<p>横轴是追车与墙、障碍物或任意其他车的最小表面距离要求。越往右，计入的条件越严格。</p>
+<div class="legend"><b style="color:var(--green)">● V2 动态余量</b><b style="color:var(--blue)">● V2fix 固定余量</b><label>第三条曲线　<select id="base" style="color:var(--gold)"><option>F2</option><option>B2-common</option><option>A5F</option><option>safe05</option></select></label></div>
+<svg role="img" aria-label="横轴最低净距厘米，纵轴符合条件的局数" viewBox="0 0 790 276" id="graph"></svg>
+<div class="row"><label for="gap" id="th"></label><input type="range" min="0" max="50" step="1" value="20" id="gap"><button id="zero">不限</button><button id="two">2 厘米</button><button id="five">5 厘米</button></div>
+<div id="result" aria-live="polite"></div>
+<p class="tiny">滑块对原始轨迹做事后筛选。分母始终为 600 局。调整滑块不会重跑控制器，图中阈值也没有经过实车验证。无全局否决仍允许车端自行改选或制动。</p>
+</section>
+<section>
+<div class="row"><h2>同场回放</h2><select id="game" aria-label="案例"><option>01　接近后仍未捕获</option><option>02　固定余量下反复制动</option><option>03　首捕较晚也能先双捕</option></select></div>
+<p id="brief"></p>
+<div class="row"><button id="play">播放</button><input aria-label="时间" type="range" id="time" min="0" max="8000" step="1"><span id="tick"></span><button id="reset">开局</button><button id="jump">关键帧</button><select id="speed" aria-label="速度"><option value="0.5">0.5×</option><option>1</option><option value="2" selected>2×</option><option value="4">4×</option></select></div>
+<div class="legend"><b style="color:#165fa8">● 追车 P0 / P1</b><b style="color:#cb5313">● 逃车 E0 / E1</b><b>⊗ 已捕获</b><span>尾迹为最近 5 秒</span></div>
+<div class="boards"><article><b id="m0"></b><canvas width="780" height="780" id="c0"></canvas><div class="caption" id="s0"></div></article>
+<article><b id="m1"></b><canvas width="780" height="780" id="c1"></canvas><div class="caption" id="s1"></div></article></div>
+<div class="caption" id="case"></div>
+<p class="tiny">轨迹来自已保存的 100 Hz 四车位置，车体半径 0.30 米，中心距严格小于 1 米且无遮挡时计捕。某侧提前结束后停在最后记录帧。案例按结果挑选，用于复盘，整体比较请看全部试验。</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),data=__DATA__,cases=__CASES__;
+const palette=['#007661','#2458a9','#c25b16'];
+function graph(){
+ const t=+$('gap').value,k=$('mode').selectedIndex,methods=['V2','V2fix',$('base').value],X=v=>48+14.1*v,Y=n=>238-.365*n;
+ const cnt=(a,q)=>data[a].reduce((n,r)=>n+Number(r[k]&&r[3]>=q),0);
+ let html='<g fill="#5b6c79">';
+ for(let n=0;n<=600;n+=100)html+='<path stroke="#dee7ec" d="M48 '+Y(n)+'H753"/><text x="40" text-anchor="end" y="'+(Y(n)+5)+'">'+n+'</text>';
+ for(let n=0;n<=50;n+=10)html+='<text text-anchor="middle" x="'+X(n)+'" y="262">'+(n/10)+' cm</text>';
+ html+='</g><path stroke="#7293a5" stroke-width="1.7" stroke-dasharray="5 5" d="M'+X(t)+' 16V238"/>';
+ methods.forEach((a,i)=>{const pts=Array.from({length:51},(_,j)=>X(j)+','+Y(cnt(a,j))).join(' ');
+ html+='<polyline fill="none" stroke-width="3.5" stroke-linejoin="round" stroke="'+palette[i]+'" points="'+pts+'"/><circle r="5.5" stroke="white" stroke-width="2" fill="'+palette[i]+'" cx="'+X(t)+'" cy="'+Y(cnt(a,t))+'"/>'});
+ $('graph').innerHTML=html;$('th').textContent=(t/10).toFixed(1)+' 厘米';
+ $('result').textContent=methods.map(a=>a+'　'+cnt(a,t)+' 局（'+(cnt(a,t)/6).toFixed(1)+'%）').join('　　')
+}
+['gap','mode','base'].forEach(id=>$(id).oninput=graph);['zero','two','five'].forEach((id,j)=>$(id).onclick=()=>{$('gap').value=[0,20,50][j];graph()});graph();
+let play=false,origin=0,start=0;
+function current(){return cases[$('game').selectedIndex]}
+function render(){
+ const item=current(),t=+$('time').value;
+ $('tick').textContent=(t/100).toFixed(2)+' s';
+ $('case').textContent=item.case+'　·　种子 '+item.seed+'　·　每个网格边长 2 米';
+ item.methods.forEach((d,index)=>{
+ const c=$('c'+index).getContext('2d'),q=Math.min(t,d.pos.length-1),pts=d.pos[q],captured=d.events.filter(x=>Math.round(x.time*100)<=q).map(x=>x.evader);
+ const x=a=>390+38*a,y=a=>390-38*a;
+ c.fillStyle='#fff';c.fillRect(0,0,780,780);
+ c.strokeStyle='#e8eef2';c.lineWidth=1.4;
+ for(let i=-8;i<=8;i+=2){c.beginPath();c.moveTo(x(i),10);c.lineTo(x(i),770);c.moveTo(10,y(i));c.lineTo(770,y(i));c.stroke()}
+ c.strokeStyle='#667682';c.lineWidth=3;c.strokeRect(10,10,760,760);
+ c.fillStyle='#9daeb8';for(const [[a,b],[e,f]] of item.boxes)c.fillRect(x(a),y(f),38*(b-a),38*(f-e));
+ const colors=['#cc510c','#ed822b','#165fa8','#088487'];
+ for(let i=0;i<4;i++){
+   const a=x(pts[i][0]),b=y(pts[i][1]),done=captured.includes(i);
+   c.lineWidth=4;c.strokeStyle=colors[i];c.globalAlpha=.64;c.beginPath();
+   for(let j=Math.max(q-500,0);j<=q;j+=3)c.lineTo(x(d.pos[j][i][0]),y(d.pos[j][i][1]));c.lineTo(a,b);c.stroke();c.globalAlpha=1;
+   c.beginPath();c.arc(a,b,11.4,0,Math.PI*2);c.fillStyle=done?'#e0e4e7':colors[i];c.fill();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
+   if(done){c.strokeStyle='#344955';c.lineWidth=3;c.beginPath();c.moveTo(a-7,b-7);c.lineTo(a+7,b+7);c.moveTo(a+7,b-7);c.lineTo(a-7,b+7);c.stroke()}
+   c.font='bold 21px sans-serif';c.lineWidth=4;c.strokeStyle='white';c.fillStyle=done?'#344955':colors[i];
+   const lbl=(i<2?'E':'P')+(i%2),tx=Math.min(737,Math.max(13,a-13)),ty=b<42?b+34:b-17;c.strokeText(lbl,tx,ty);c.fillText(lbl,tx,ty);
+ }
+ $('m'+index).textContent=d.name+'　已捕 '+captured.length+' / 2';
+ const left=[0,1].filter(i=>!captured.includes(i));
+ const gap=Math.min(...left.flatMap(i=>[2,3].map(j=>Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]))));
+ $('s'+index).textContent=left.length?'距未捕目标最近 '+gap.toFixed(3)+' m'+(d.reserve.includes(Math.floor(q/100))?' · 本地制动回退':''):'双捕于 '+d.events[1].time.toFixed(2)+' 秒';
+ })
+}
+function stop(){play=false;$('play').textContent='播放'}
+function move(q){stop();$('time').value=q;render()}
+function frame(now){if(!play)return;const q=Math.min(8000,start+Math.floor((now-origin)*Number($('speed').value)/10));$('time').value=q;render();if(q>=8000)stop();else requestAnimationFrame(frame)}
+$('play').onclick=()=>{if(play)return stop();play=true;origin=performance.now();start=+$('time').value%8000;$('play').textContent='暂停';requestAnimationFrame(frame)};
+$('time').oninput=()=>move($('time').value);$('speed').onchange=()=>{origin=performance.now();start=+$('time').value};
+$('reset').onclick=()=>move(0);$('jump').onclick=()=>move(current().focus);
+function pick(){$('brief').textContent=current().brief;move(current().focus)}
+$('game').onchange=pick;pick();
+</script></html>

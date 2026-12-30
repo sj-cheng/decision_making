@@ -20,3 +20,7 @@
 - `development/verified.json` 记录 120 个开发起点，P05 继续引用这一组。
 - `value/manifest.json` 与 `value/fit/model.pt` 对应 V1 训练清单及权重。
 - `analysis/report.md`、`analysis/episodes.csv` 和 `analysis/paired.csv` 分别存放分析、逐局数据和配对比较。
+
+## 复核脚本
+
+[分析源码](analysis/)依赖其所在目录。按[恢复说明](../../../docs/git.md#恢复分析脚本)放回数据旁再使用。先用 `analyze.py` 生成 `episodes.csv`。`paired.py` 还需 [P03](../P03/README.md) 的 `analysis/external.csv`，`chart.py` 使用本批次的逐局表。

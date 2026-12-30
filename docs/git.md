@@ -68,3 +68,24 @@ printf '%s\n' "$copy"
 E80、E83、E84、E85 与 E87 的可编辑双机脚本通过 `DM_TITAN_HOST` 读取 SSH 目标，未设置时使用 `dm-titan` 别名。在本机已配置该文件的终端中，先从仓库根目录运行 `source environments/local/titan.env`。新机器可在 `~/.ssh/config` 配置别名，或在此忽略文件写入 `export DM_TITAN_HOST=你的SSH别名`。按实际服务器核实远端路径和 `~/.ssh/e80_known_hosts` 的主机密钥，保留严格校验。
 
 P06 调度器及历史提交保留登记时的连接信息。恢复冻结脚本前单独检查其目标。公开发布前须另行检查待推送的整个提交范围。
+
+## 恢复分析脚本
+
+分析程序按实验保存在 `experiments/`。部分脚本会用自己的物理路径推算输入、相邻阶段和输出，直接从 Git 源码目录执行可能读错位置。先在独立工作副本恢复所需数据。E87 P03、P04、P05 须放在 `current/E系列实验输出/e56_1000_cruise/e87/body_r030/parallel3`、`parallel4`、`parallel5`，然后按需要运行 `python scripts/experiment_layout.py --link` 建立编号入口。
+
+从仓库根目录指定需要的轮次。第一条仅预览，第二条只补缺失脚本和模板。遇到同名异版会在写入前停止。工具不运行分析，实际执行原脚本时可能改写分析表，须与原始输出分开。
+
+```bash
+python scripts/restore_analysis.py P03 P04 P05
+python scripts/restore_analysis.py P03 P04 P05 --apply
+```
+
+| 参数 | 恢复位置和使用条件 |
+|---|---|
+| [E081](../experiments/E081/audit/) | `learned_hmcts32/audit/`。将仓库的 `code/legacy_runs` 和 `code` 绝对路径加入 `PYTHONPATH`，工作目录为 `code/legacy_runs/`。`budget.py` 会调用规划器。 |
+| [E084](../experiments/E084/analysis_dec20/) | `learned_hmcts32/analysis_dec20/`。`audit_peer.py` 需要 Titan 连接。`check_prefix.py` 和 `ablate.py` 会执行仿真，工作目录用 `experiments/E083/`，`PYTHONPATH` 同 E081。 |
+| [E086](../experiments/E086/analysis_1227/) | `extract.py` 在各机 `learned_hmcts32/` 下提取，`stats.py` 在 `analysis_1227/` 读取 `main.jsonl.gz` 和 `titan.jsonl.gz`。 |
+| [point](../experiments/E087/point/analysis_1228/) | E87 质点阶段的 `analysis_1228/`。先合并两机的提取表。`next/` 中轨迹脚本的工作目录为质点数据根目录，`summarize.py` 在 `next/` 汇总。 |
+| [P03](../experiments/E087/P03/README.md) | `parallel3/analysis/`。`audit_samples.py` 在副机 `parallel3/` 读取训练记录。`audit_execution.py`、`audit_pierson.py`、`audit_probes.py` 的工作目录为 `code/legacy_runs/`，其余从 `analysis/` 使用。 |
+| [P04](../experiments/E087/P04/README.md) | `parallel4/analysis/`。配对还需要 P03 的 `analysis/external.csv`。 |
+| [P05](../experiments/E087/P05/README.md) | `parallel5/analysis/`。比较还需要 P04 的 `analysis/episodes.csv`，生成报告需同目录的 HTML 模板。 |

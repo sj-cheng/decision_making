@@ -30,3 +30,7 @@ P06 的跨批比较和回放会读取 P05 原始目录中的 `analysis/episodes.
 | 训练素材和模型 | `value/`、`titan/train/` |
 
 同步程序会根据本机源码目录构造副机路径。运行目录仍为 `code/legacy_runs/`。辅助调度脚本可能操作其他进程，不能从评测入口或进度文件推断它们的运行状态。
+
+## 复核脚本
+
+[分析源码](analysis/)依赖其所在目录。按[恢复说明](../../../docs/git.md#恢复分析脚本)放回数据旁再使用。先用 `audit.py` 生成 `episodes.csv`。`compare.py` 还需 [P04](../P04/README.md) 的 `analysis/episodes.csv`。`view.py` 使用随附的 `template.html`。

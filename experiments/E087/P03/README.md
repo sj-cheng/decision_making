@@ -13,3 +13,7 @@
 | 运行与收尾 | [并行启动器](e87_parallel.sh) · [采样交接](e87_p3_relay.py) · [收尾评测](e87_p3_finish.py) |
 
 本机目录为 `current/experiments/E087/P03/`。原分析与后续计划分别在 `analysis/report.md`、`analysis/next_round.md`。筛选入口会切回 `code/legacy_runs/` 再调用并行脚本。
+
+## 复核脚本
+
+[分析源码](analysis/)依赖其所在目录。按[恢复说明](../../../docs/git.md#恢复分析脚本)放回数据旁再使用。先用 `check_results.py` 生成 `external.csv`，`diagnose.py` 再生成 `B2_S9.csv`。`audit_execution.py` 同时读取副机的 `titan_stats.json`。
