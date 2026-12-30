@@ -1,0 +1,64 @@
+# 在新机器上恢复工作区
+
+从 `dev_base` 上的[仓库首页](../README.md)查找实验编号和阶段。优先使用该轮原始登记的代码提交、输入清单与源码摘要。后续整理提交说明文件如何归档，不能单凭归档日期推断当时运行的版本。
+
+| 位置 | 收录内容 | 如何使用 |
+|---|---|---|
+| `dev_base` | 代码、运行与分析入口、环境、技术协议、测试和固定小样本 | 先看该阶段 README，再查脚本的工作目录与输入 |
+| `experiment-results` | 按实验和执行机器发布的部分结果 | 在 `current/experiment-results/` 单独检出 |
+| `dev_minco` | SGPD / MINCO 历史版本，含 `sgpd325/` | 对照 `40aa8fd` 的 README 和该次归档 |
+| 本机 `current/` | 原始输出、场景、模型、运行快照、论文复核及归档 | 从对应机器或备份单独恢复，保留相对路径 |
+| 本机资料 | 实车设备清单、工作笔记、个人计划和环境导出 | 本机索引为 `docs/LOCAL.md`，新克隆不包含这些资料 |
+
+历史文档中指向 `current/`、`docs/plans/` 和 `docs/summaries/` 的相对链接仅在恢复对应本机材料后可用。
+
+## 第三方代码
+
+从主仓根目录执行。只有使用相关基线时才需要恢复这两份依赖。以下命令适用于新克隆，Git 根据当前主仓提交取回固定的版本。已有改动的子目录请先单独保存。
+
+```bash
+git clone --filter=blob:none --depth 1 --no-checkout "$(git config -f .gitmodules submodule.third_party/harl_source.url)" third_party/harl_source
+git -C third_party/harl_source fetch --filter=blob:none --depth 1 origin "$(git rev-parse HEAD:third_party/harl_source)"
+git -C third_party/harl_source sparse-checkout init --no-cone
+git -C third_party/harl_source sparse-checkout set --stdin < third_party/harl.sparse-checkout
+git submodule update --init --depth 1 -- third_party/harl_source third_party/mappo_on_policy
+git submodule status
+```
+
+- E45-M 在记录源码摘要时枚举 HARL 检出目录的 Python 文件。固定提交 `b1af98b0dbab72a2eee9d160751cd09aedbb8ce2` 配合[稀疏检出规则](../third_party/harl.sparse-checkout)保留 75 个 Python 文件。不需要递归检出 JSBSim。E45-U 另有独立来源，按该轮记录处理。
+- [E45-I 的 MAPPO](../third_party/MAPPO_E45I.md) 固定在 `de66d7a4b23fac2513f56f96f73b3f5cb96695ac`。需要按现有记录恢复时不要加 `--remote`。
+- 主仓默认环境见 [environment.yml](../environment.yml)。不同机器的历史环境导出和双机脚本含原机路径，运行前核对目录、主机和设备配置。
+
+## 副机结果
+
+`experiment-results` 与主仓代码有独立历史。下面的操作只在新建工作区使用，已有结果目录时先核对其分支和提交，不覆盖它。
+
+```bash
+git clone --single-branch --branch experiment-results "$(git remote get-url origin)" current/experiment-results
+git -C current/experiment-results rev-parse HEAD
+```
+
+参考版本 `b9ff3e8adcf8948616b4adb618f5d2d2d675d2b1` 包含 E80–E83 的 Titan 分片。历史版本可在独立副本中用 `git checkout --detach <结果提交号>` 检出。按 `E编号/titan/index.json` 定位相应的 `batch_*.jsonl.gz`。其余主机记录、权重和场景仍需另行准备。发布脚本会写入远端，只读恢复时无需运行。
+
+## 保存下一轮
+
+1. 在对应的实验目录记录目的、运行工作目录、入口命令、配置与种子。沿用其他批次的代码或输入时写清来源。
+2. 记录运行时的代码提交和未提交差异，保存实际使用的源码、依赖和输入清单。保留失败与中止的状态。
+3. 主仓收录可复查的结论、分析程序和必要的小型表格。原始轨迹、模型和大规模数据另行归档，记录存放位置、版本、文件大小、摘要与恢复步骤。仅存本机时注明尚无异机备份。
+4. 有独立结果提交时同时记下结果提交号、机器和覆盖范围。区分计划、已执行、已复核与已在新机器复现。
+
+## P07 早期计划
+
+[prepare.py](../experiments/E087/P07/prepare.py) 在生成计划时读取当前 Git 提交号。[comm_plan.py](../experiments/E087/P07/comm_plan.py) 会对比整份计划，包括这个提交号。早期 `pilot_inputs.json` 登记的是 `9ba62b6`，当时 P06 和 P07 源码尚未提交。直接在较新的分支上重新生成计划，会出现提交号差异。
+
+仅在追溯这份旧计划时，从包含 `1324684` 的主仓根目录执行以下命令。它在独立副本中还原原基线和后来保存的脚本，保留原始校验逻辑。
+
+```bash
+copy=$(mktemp -d)
+git clone --no-checkout --single-branch --branch dev_base . "$copy"
+git -C "$copy" checkout --detach 9ba62b662e6e1098e08145547bdba5b7c5b2da1e
+git -C "$copy" restore --source 1324684091a90a7353eab0b07519445a6dee13ff --worktree -- code experiments/E087/P07
+printf '%s\n' "$copy"
+```
+
+副本出现工作区改动是预期现象。仅恢复代码后仍需在副本的 `current/` 下另行恢复清单、场景、历史对照和权重。保留旧计划和已登记的脚本摘要，新计划使用独立版本。
