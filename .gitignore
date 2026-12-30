@@ -15,18 +15,35 @@ cmake-build-*/
 *.o
 *.a
 
-# Local editor configuration
+# Machine-specific editor and assistant settings
 .vscode/
+/.claude/settings.local.json
+/.cursor/settings.local.json
+/.env
+/.env.local
 
-# Experiment outputs and checkpoints (keep the existing current/ exclusion)
+# Local runs, models, and the independent experiment-results checkout
 /current/
 /code/current/
 /saved/
 
-# Research notes stay on disk but are not versioned
+# Private working notes and exports. Keep the old exclusions for older checkouts.
 /计划/
 /文档/
 /总结文档/
+/docs/plans/
+/docs/research/
+/docs/summaries/
+/docs/archive/
+/docs/AGENTS.md
+/docs/LOCAL.md
+/environments/local/
+
+# Machine inventory and deployment notes with private network details
+/docs/protocols/实车迁移计划.md
+/docs/protocols/实车迁移最终分析报告.md
+/docs/protocols/硬件分析报告.md
+/docs/protocols/软件分析报告.md
 
 # Local snapshots made before the search implementation fix
 /backup_pre_search_fix_*/

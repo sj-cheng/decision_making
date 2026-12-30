@@ -95,5 +95,4 @@ dependencies:
     - tqdm
     - typing-extensions
     - vispy
-prefix: /home/ben/anaconda3/envs/dm_env
 

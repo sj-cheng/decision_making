@@ -1,0 +1,6 @@
+[submodule "third_party/harl_source"]
+	path = third_party/harl_source
+	url = https://github.com/PKU-MARL/HARL.git
+[submodule "third_party/mappo_on_policy"]
+	path = third_party/mappo_on_policy
+	url = https://github.com/marlbenchmark/on-policy.git
