@@ -1,0 +1,31 @@
+# E87 P05　独立评测、价值 V2 与队友信息消融
+
+[返回 E87](../README.md) · [P04 开发集和 V1](../P04/README.md) · [策略测试](../../../tests/E087/test_e87_p5_policy.py)
+
+参考提交 `9ba62b6`。查这一轮时，先区分沿用的 P04 开发集与新建的独立测试集，再按训练种子、策略和面板查找记录。
+
+| 环节 | 代码 |
+|---|---|
+| 手动检查 | [分支](e87_p5_branches_test.py) · [NTE](e87_p5_nte_test.py) · [训练与评测入口](e87_p5_verify.py) |
+| 测试起点与数据分片 | [独立地图](e87_p5_maps.py) · [分支](../../../code/e56/e87_p5_branches.py) · [采集](../../../code/e56/e87_p5_collect.py) |
+| 训练与决策 | [V2 拟合](../../../code/e56/e87_p5_fit.py) · [NTE 复本](../../../code/e56/e87_p5_nte_train.py) · [策略和消融](../../../code/e56/e87_p5_policy.py) |
+| 评测 | [评测矩阵](../../../code/e56/e87_p5_eval.py) · [公共起点交叉对照](../../../code/e56/e87_p5_cross.py) |
+| 双机协作 | [启动器](../../../code/e56/e87_p5.sh) · [同步程序](../../../code/e56/e87_p5_sync.py) |
+
+使用 [AVX 启动器](../../../code/e56/e87_p5_avx.sh) 前先进入 `code/e56/`，它从当前目录调用 `e87_p5.sh`。
+
+## 本机文件
+
+P06 的跨批比较和回放会读取 P05 原始目录中的 `analysis/episodes.csv`，恢复这两项分析时需要保留这份逐局表。
+
+根目录为 `current/E系列实验输出/e56_1000_cruise/e87/body_r030/parallel5/`。
+
+| 查找内容 | 相对路径 |
+|---|---|
+| 沿用的 120 个开发起点 | `../parallel4/development/verified.json` |
+| 独立的 200 个测试起点 | `holdout/verified.json` |
+| 评测计划与进度 | `eval/plan.json`、`eval/progress.json` |
+| 主评测与交叉对照 | `eval/scores.json`、`eval/cross/scores.json` |
+| 训练素材和模型 | `value/`、`titan/train/` |
+
+同步程序会根据本机源码目录构造副机路径。运行目录仍为 `code/e56/`。辅助调度脚本可能操作其他进程，不能从评测入口或进度文件推断它们的运行状态。
