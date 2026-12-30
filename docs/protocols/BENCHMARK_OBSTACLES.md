@@ -37,7 +37,7 @@ nohup bash code/benchmarks/run_benchmark_obstacles.sh --workers 96 \
 | Search + Learning 搜索预算 | 1,000 |
 | Large-budget MCTS 搜索预算 | 50,000 |
 | β policy / β value | 0.5 / 0.1，与 V7 一致 |
-| Policy / value 模型 | `current/memory_observation_v3/models`，iteration 45 |
+| Policy / value 模型 | `current/memory_observation/v3/models`，iteration 45 |
 | MAPPO 模型 | `current/baselines/mappo_50k_v4.pt`，与更新后的无障碍表一致 |
 | 默认障碍 1 | x ∈ [-4, -2]，y ∈ [-3.5, -1.5] |
 | 默认障碍 2 | x ∈ [2, 4]，y ∈ [1.5, 3.5] |

@@ -53,14 +53,14 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/tmp/mpl
 也可单独运行：
 
 ```bash
-"$PYTHON" code/search_rl/train_search_rl.py --stage distill --output current/search_rl_v1/manual
-"$PYTHON" code/search_rl/train_search_rl.py --stage ppo --output current/search_rl_v1/manual
-"$PYTHON" code/search_rl/train_search_rl.py --stage export --output current/search_rl_v1/manual
+"$PYTHON" code/search_rl/train_search_rl.py --stage distill --output current/search_rl/v1/manual
+"$PYTHON" code/search_rl/train_search_rl.py --stage ppo --output current/search_rl/v1/manual
+"$PYTHON" code/search_rl/train_search_rl.py --stage export --output current/search_rl/v1/manual
 "$PYTHON" code/benchmarks/benchmark_local_obstacles.py \
-  --checkpoint current/search_rl_v1/manual/export/policy.pt \
-  --reference current/search_rl_v1/manual/distilled.pt \
+  --checkpoint current/search_rl/v1/manual/export/policy.pt \
+  --reference current/search_rl/v1/manual/distilled.pt \
   --methods distilled ppo search_distilled search_ppo \
-  --output current/search_rl_v1/manual/evaluation
+  --output current/search_rl/v1/manual/evaluation
 ```
 
 ## 算法与实验边界
@@ -131,10 +131,10 @@ cd /data2/sjc/decision_making
 nohup env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/tmp/mpl \
   /home/sjc/miniconda3/envs/dm_env_py311/bin/python -u code/search_rl/train_search_rl.py \
   --stage ppo-pilot \
-  --fork-from current/search_rl_v1/pilot_seed0/ppo_latest.pt \
-  --output current/search_rl_v2_parallel/pilot_seed0 \
+  --fork-from current/search_rl/v1/pilot_seed0/ppo_latest.pt \
+  --output current/search_rl/v2_parallel/pilot_seed0 \
   --workers 32 --episodes-per-update 64 \
-  >> current/search_rl_v2_parallel/train.log 2>&1 &
+  >> current/search_rl/v2_parallel/train.log 2>&1 &
 ```
 
 此目录已由就绪验证创建。重复运行同一命令会续训，启动前应确认前一个训练进程已经退出。
@@ -146,7 +146,7 @@ nohup env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDI
 已在检查点边界退出，当前两个阵营均为 2,272 局。
 两批外推剩余 PPO 约 2.85 小时，建议预留 2—4 小时；后续搜索配对评估需另外计时。
 完整机器信息、搜索并行对照、测试和实际训练记录见
-`current/search_rl_v2_parallel/resource_audit.json`。
+`current/search_rl/v2_parallel/resource_audit.json`。
 
 ## 运行中的终端看板
 
@@ -156,7 +156,7 @@ nohup env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDI
 ```bash
 /home/sjc/miniconda3/envs/dm_env_py311/bin/python \
   /data2/sjc/decision_making/code/search_rl/watch_search_rl.py \
-  --output /data2/sjc/decision_making/current/search_rl_v2_parallel/pilot_seed0
+  --output /data2/sjc/decision_making/current/search_rl/v2_parallel/pilot_seed0
 ```
 
 看板每两秒刷新，显示实际完成的追捕/逃逸局数、训练进度条、近期批次外推的剩余时间、
@@ -189,8 +189,8 @@ nohup env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDI
 ```bash
 /home/sjc/miniconda3/envs/dm_env_py311/bin/python -u code/search_rl/train_search_rl_lookahead.py \
   --stage ppo-pilot \
-  --fork-from current/search_rl_v2_parallel/pilot_seed0/ppo_latest.pt \
-  --output current/search_rl_v3_overlap/pilot_seed0 \
+  --fork-from current/search_rl/v2_parallel/pilot_seed0/ppo_latest.pt \
+  --output current/search_rl/v3_overlap/pilot_seed0 \
   --workers 32 --episodes-per-update 64
 ```
 
@@ -206,7 +206,7 @@ nohup env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLCONFIGDI
 双阵营重叠耗时 130.69 秒，约 1.43 倍速度、减少 30.1% 耗时。
 模型、优化器、归一化、全部随机状态及对局 manifest 均逐位相同。
 这是单个固定批次、原训练同时运行时的局部测量，不保证完整训练或后续搜索评估同比加速。
-记录在 `current/search_rl_v3_overlap/acceleration_report.json`。
+记录在 `current/search_rl/v3_overlap/acceleration_report.json`。
 
 扩展首先提供 CPU 正确性实现，热点几何、传感器、环境转移和特征编码使用 C++。
 正式性能结论必须等待完整训练和配对评估；结构测试或少量 PPO 更新不能证明胜率提升。

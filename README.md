@@ -36,6 +36,10 @@ cmake -S code/cpp -B code/cpp/build -DPYTHON_EXECUTABLE="$(command -v python)" -
 cmake --build code/cpp/build
 ```
 
+主机以 Python 3.11、NumPy 2.2.6、Numba 0.61.2、llvmlite 0.44.0 和 Torch 2.10.0 为基准。E49 适配使用 Gymnasium 和 Stable Baselines3，部分测试需要 pytest。[requirements.txt](requirements.txt) 仅列 Python 补充包，系统库、求解器和编译工具见 Conda 文件。历史导出保留原文，其中的 NumPy 2.4.2 与本次主机组合不同。
+
+旧版构建脚本会强制使用 Debug 并追加 `-O2`。追溯这批构建时请在独立构建目录显式指定 `-DCMAKE_BUILD_TYPE=Debug`，单配置生成器未指定时也沿用这一选择。上方 Release 命令现在按 Release 配置生效。
+
 ## Script examples
 
 Run `python run.py` or `python train.py` from `code/` after checking the parameters and local model paths.

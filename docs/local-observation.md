@@ -60,5 +60,5 @@ The obstacle/local-observation pipeline is documented in
 root-sampled search, search distillation and PPO fine-tuning with independent
 evaluation maps and resumable training. Build with `python code/l45/build_local_rl.py`,
 then launch `python -u code/search_rl/run_search_rl_pipeline.py --workers 16`.
-Outputs and progress are under `current/search_rl_v1/`; formal multi-seed runs
+Outputs and progress are under `current/search_rl/v1/`; formal multi-seed runs
 are gated by the pilot comparison. The new swept-collision protocol is opt-in.

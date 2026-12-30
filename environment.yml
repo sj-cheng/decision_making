@@ -2,7 +2,6 @@ name: dm_env_py311
 channels:
   - gurobi
   - conda-forge
-  - http://conda.anaconda.org/gurobi
   - defaults
 dependencies:
   - _libgcc_mutex
@@ -45,6 +44,8 @@ dependencies:
   - cmake
   - ninja
   - compilers
+  - numpy=2.2.6
+  - pip
   - pip:
     - appdirs
     - catkin-pkg
@@ -58,19 +59,21 @@ dependencies:
     - ffmpeg
     - freetype-py
     - gym
+    - gymnasium==1.2.2
+    - stable-baselines3==2.7.1
     - imageio
     - imutils
     - kiwisolver
     - matplotlib
     - mctspy
-    - numpy
+    - numba==0.61.2
+    - llvmlite==0.44.0
     - odeintw
     - opencv-python
     - p-tqdm
     - pandas
     - pathos
     - pillow
-    - pip
     - pox
     - ppft
     - pybind11
@@ -85,14 +88,14 @@ dependencies:
     - pytz
     - pyusb
     - pyyaml
+    - pytest>=8,<9
     - pyzmq
     - qtm
     - quamash
     - rospkg
     - seaborn
     - tk
-    - torch
+    - torch==2.10.0
     - tqdm
     - typing-extensions
     - vispy
-

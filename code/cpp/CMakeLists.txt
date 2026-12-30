@@ -7,9 +7,11 @@ set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(CMAKE_BUILD_TYPE Debug)
-add_compile_options(-O2)
-
+# Preserve the original single-config default but respect explicit build types.
+if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+add_compile_options($<$<CONFIG:Debug>:-O2>)
 
 find_package(pybind11 REQUIRED)
 find_package(Eigen3 REQUIRED)
