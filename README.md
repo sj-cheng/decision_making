@@ -6,7 +6,8 @@
 |---|---|
 | 新机器恢复代码和实验记录 | [Git 分支、第三方依赖与结果归档](docs/git.md) |
 | 按实验编号查代码、协议和输出位置 | [实验索引](experiments/INDEX.md) · [E87 分阶段导航](experiments/E087/README.md) |
-| 最近的圆车实验 | [P03 外部基线](experiments/E087/P03/README.md) · [P04 安全与排序](experiments/E087/P04/README.md) · [P05 独立评测](experiments/E087/P05/README.md) · [P06 结果复核](experiments/E087/P06/README.md) · [P07 运行与复核](experiments/E087/P07/README.md) |
+| 旧实验的运行依赖 | [历史兼容区](code/legacy_runs/README.md) · [旧路径对照](docs/path-changes.tsv)。`code/e56` 仅供旧命令使用 |
+| 最近的圆车实验 | [P03 外部基线](experiments/E087/P03/README.md) · [P04 安全与排序](experiments/E087/P04/README.md) · [P05 独立评测](experiments/E087/P05/README.md) · [P06 结果复核](experiments/E087/P06/README.md) · [P07 运行与复核](experiments/E087/P07/README.md) · [P08 通信与学习曲线](experiments/E087/P08/README.md) |
 | 研究和工具 | [局部观测与搜索](docs/local-observation.md) · [绘图](scripts/figures/) · [报告](scripts/reports/) · [监控](scripts/monitoring/) · [示例](scripts/examples/) |
 | 基线评测 | [使用说明](docs/benchmarks.md) · [评测程序](code/benchmarks/benchmark_baselines.py) · [等预算扫描](code/benchmarks/run_matched_budget_sweep.sh) · [障碍地图](code/benchmarks/run_benchmark_obstacles.sh) |
 | 测试 | [按实验编号查找](tests/) · [集成测试](tests/integration/) · [历史实验配套测试及固定输入](code/tests/) |
