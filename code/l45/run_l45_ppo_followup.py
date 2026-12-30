@@ -347,7 +347,7 @@ def stage_report(args,name,title,text,details):
     relative=os.path.relpath(details,target.parent)
     target.write_text(f'# {title}\n\n{text}\n\n[阶段数据]({relative})\n',encoding='utf-8')
     if args.output==DEFAULT_OUTPUT.resolve() and not args.smoke:
-        main=ROOT/'current/search_rl_diagnosis_20261022/REPORT.md'
+        main=ROOT/'current/search_rl/diagnosis_20261022/REPORT.md'
         marker=f'<!-- l45-followup-{name} -->'
         if marker not in main.read_text():
             link=os.path.relpath(target,main.parent)

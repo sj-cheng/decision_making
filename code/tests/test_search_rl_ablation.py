@@ -39,7 +39,7 @@ class AblationTests(unittest.TestCase):
         self.assertAlmostEqual(ablation.gaussian_kl(before,after),float(expected),places=7)
 
     def test_composed_team_keeps_its_own_critic_and_normalizer(self):
-        source=ablation.trainer.ROOT/'current/search_rl_v3_overlap/pilot_seed0'
+        source=ablation.trainer.ROOT/'current/search_rl/v3_overlap/pilot_seed0'
         if not source.exists():
             self.skipTest('Pilot artifacts unavailable')
         merged=ablation.compose_initial(source)

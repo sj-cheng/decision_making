@@ -52,7 +52,7 @@ value_oracle_name = "deterministic"
 # V4 retrains on Example8's dense map with equal axis speeds and a longer
 # horizon.  Keep it separate from v3, which used the unequal speed ranges.
 artifact_root = os.path.abspath(
-	os.path.join(os.path.dirname(__file__), "../current/memory_observation_v4")
+	os.path.join(os.path.dirname(__file__), "../current/memory_observation/v4")
 )
 dirname = "{}/models".format(artifact_root)
 data_dirname = "{}/data".format(artifact_root)

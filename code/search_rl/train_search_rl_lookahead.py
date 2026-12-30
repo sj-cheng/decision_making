@@ -150,7 +150,7 @@ def main():
     # change. Spawned workers import this file without invoking main().
     import argparse
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument('--output', default=str(trainer.ROOT/'current/search_rl_v1/seed0'))
+    parser.add_argument('--output', default=str(trainer.ROOT/'current/search_rl/v1/seed0'))
     options, _ = parser.parse_known_args()
     original_hash = trainer.implementation_hash
     original_configuration = trainer.configuration

@@ -34,7 +34,7 @@ from learning.oracles import get_oracles
 from problems.example8 import Example8
 
 OUT_DIR = str(_ROOT / "current" / "plots" / "paper")
-MODEL_DIR = str(_ROOT / "current" / "memory_observation_v3" / "models")
+MODEL_DIR = str(_ROOT / "current" / "memory_observation" / "v3" / "models")
 ITERATION = 45
 QUERIED_ROBOT = 2
 

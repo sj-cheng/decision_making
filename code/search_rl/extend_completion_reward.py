@@ -24,7 +24,7 @@ import run_search_rl_reward_experiment as study
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--parent',type=Path,default=study.trainer.ROOT/'current/search_rl_reward_20261022')
+    parser.add_argument('--parent',type=Path,default=study.trainer.ROOT/'current/search_rl/reward_20261022')
     parser.add_argument('--workers',type=int,default=16)
     opts=parser.parse_args();parent=opts.parent.resolve();out=parent/'completion_extension';out.mkdir(exist_ok=True)
     original=json.loads((parent/'experiment.json').read_text());config=original['config']

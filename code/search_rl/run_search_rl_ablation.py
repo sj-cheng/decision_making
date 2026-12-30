@@ -369,8 +369,8 @@ def validation_ranking(records):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=trainer.ROOT/'current/search_rl_v3_overlap/pilot_seed0')
-    parser.add_argument('--output', type=Path, default=trainer.ROOT/'current/search_rl_diagnosis_20261022/ablation')
+    parser.add_argument('--source', type=Path, default=trainer.ROOT/'current/search_rl/v3_overlap/pilot_seed0')
+    parser.add_argument('--output', type=Path, default=trainer.ROOT/'current/search_rl/diagnosis_20261022/ablation')
     parser.add_argument('--seeds', nargs='+', type=int, default=[17,29])
     parser.add_argument('--episodes', type=int, default=128)
     parser.add_argument('--batch', type=int, default=64)

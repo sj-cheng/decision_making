@@ -309,7 +309,7 @@ def render(data, frame=0, width=110, height=40):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT/'current/search_rl_v2_parallel/pilot_seed0')
+    parser.add_argument('--output', type=Path, default=ROOT/'current/search_rl/v2_parallel/pilot_seed0')
     parser.add_argument('--interval', type=float, default=2.)
     parser.add_argument('--once', action='store_true')
     parser.add_argument('--json', action='store_true', help='Print one machine-readable snapshot')

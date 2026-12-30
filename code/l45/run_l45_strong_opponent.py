@@ -903,7 +903,7 @@ def report(args, result):
              '本实验结束，不自动追加训练、改奖励、增大搜索或启动其他路线。', '']
     (args.output / 'REPORT.md').write_text('\n'.join(text))
     if not args.smoke:
-        for path in (SOURCE / 'REPORT.md', ROOT / 'current/search_rl_diagnosis_20261022/REPORT.md'):
+        for path in (SOURCE / 'REPORT.md', ROOT / 'current/search_rl/diagnosis_20261022/REPORT.md'):
             link = f"\n\n本轮强对手续训结果：[报告]({args.output / 'REPORT.md'})；[机器可读结果]({args.output / 'results.json'})。\n"
             if str(args.output / 'REPORT.md') not in path.read_text():
                 # Prior REPORT.md is editorial only and excluded from source fingerprints.

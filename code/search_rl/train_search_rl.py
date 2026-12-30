@@ -476,8 +476,8 @@ def export(args):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage',choices=['distill','ppo','ppo-pilot','export','profile','pipeline','calibrate-value'],default='pipeline')
-    parser.add_argument('--output',default=str(ROOT/'current/search_rl_v1/seed0'))
-    parser.add_argument('--input'); parser.add_argument('--model-dir',default=str(ROOT/'current/memory_observation_v3/models'))
+    parser.add_argument('--output',default=str(ROOT/'current/search_rl/v1/seed0'))
+    parser.add_argument('--input'); parser.add_argument('--model-dir',default=str(ROOT/'current/memory_observation/v3/models'))
     parser.add_argument('--fork-from',help='Explicitly continue a PPO checkpoint in a new output after a code fix or batch-size change; preserve optimizer/RNG/counters')
     parser.add_argument('--iteration',type=int,default=45); parser.add_argument('--seed',type=int,default=0)
     parser.add_argument('--scratch',action='store_true')

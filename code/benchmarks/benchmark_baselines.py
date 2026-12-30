@@ -150,7 +150,7 @@ def oracle_paths(root, iteration=79, model_dir=None):
     # (64-hidden-unit network, 264-D lidar encoding) and the 29-D state used
     # by the current Example8 implementation.  Older 16_* checkpoints use a
     # legacy architecture and cannot be loaded by the current wrapper.
-    dirname = model_dir or os.path.join(root, "current", "historymodels", "18_lidar_2obstacle")
+    dirname = model_dir or os.path.join(root, "current", "history_models", "18_lidar_2obstacle")
     policy_paths = [os.path.join(dirname, "model_policy_l{}_i{}.pt".format(iteration, i)) for i in range(4)]
     value_path = os.path.join(dirname, "model_value_l{}.pt".format(iteration))
     if not all(os.path.exists(p) for p in policy_paths + [value_path]):

@@ -478,7 +478,7 @@ def intervention_job(task, cfg):
 def sl_opponent(problem):
     from learning.oracles import get_oracles
     from solvers.root_audit_puct import RootPUCT
-    folder = ROOT/'current/historymodels/18_lidar_2obstacle'
+    folder = ROOT/'current/history_models/18_lidar_2obstacle'
     paths = [str(folder/f'model_policy_l79_i{i}.pt') for i in range(4)]
     value = str(folder/'model_value_l79.pt')
     policies, critic = get_oracles(problem, policy_oracle_name='gaussian',
@@ -490,7 +490,7 @@ def opponent_interface_job(task, cfg):
     from corner_estimator_scenarios import original_model
     from run_frozen_d_closed_loop import legal_action
     entry = cfg['development'][0]; case = read(entry['path']); p = original_model(case['map'],case['speed'])
-    folder = ROOT/'current/historymodels/18_lidar_2obstacle'
+    folder = ROOT/'current/history_models/18_lidar_2obstacle'
     files = [folder/f'model_policy_l79_i{i}.pt' for i in range(4)]+[folder/'model_value_l79.pt']
     try:
         fingerprints = {str(q):sha(q) for q in files}

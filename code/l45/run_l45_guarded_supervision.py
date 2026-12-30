@@ -1476,7 +1476,7 @@ def report(args, result):
         '512局为探索上限；本轮结束，不自动扩大、加入J、改奖励、扫参或增加搜索预算。']
     (args.output/'REPORT.md').write_text('\n'.join(lines)+'\n')
     if not args.smoke:
-        for path in (ROOT/'current/search_rl_diagnosis_20261022/REPORT.md',
+        for path in (ROOT/'current/search_rl/diagnosis_20261022/REPORT.md',
                      ROOT/'current/L系列实验输出/l45_completion_search_20261023/REPORT.md'):
             marker = str(args.output/'REPORT.md')
             if marker not in path.read_text():

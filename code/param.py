@@ -25,8 +25,8 @@ class Param:
 
 		n = 4 # num robots 
 		model_roots = {
-			"v2": os.path.abspath(os.path.join(os.path.dirname(__file__), "../current/memory_observation_v2/models")),
-			"v3": os.path.abspath(os.path.join(os.path.dirname(__file__), "../current/memory_observation_v3/models")),
+			"v2": os.path.abspath(os.path.join(os.path.dirname(__file__), "../current/memory_observation/v2/models")),
+			"v3": os.path.abspath(os.path.join(os.path.dirname(__file__), "../current/memory_observation/v3/models")),
 		}
 		if model_family not in model_roots:
 			raise ValueError("model_family must be one of: {}".format(sorted(model_roots)))

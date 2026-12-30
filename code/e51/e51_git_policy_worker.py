@@ -35,7 +35,7 @@ with contextlib.redirect_stdout(sys.stderr):
         p.action_lims[p.action_idxs[i]]=[[-cap,cap],[-cap,cap]]
         p.control_lims[p.action_idxs[i]]=p.action_lims[p.action_idxs[i]]/p.dt
     p.clear_closed_loop_cache()
-    weights=ROOT/'current/memory_observation_v3/models'
+    weights=ROOT/'current/memory_observation/v3/models'
     paths=[str(weights/f'model_policy_l45_i{i}.pt') for i in range(4)]
     value=str(weights/'model_value_l45.pt')
     policy,v=get_oracles(p,policy_oracle_name='gaussian',policy_oracle_paths=paths,

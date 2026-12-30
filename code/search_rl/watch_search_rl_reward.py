@@ -69,7 +69,7 @@ def render(root):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--output',type=Path,default=Path(__file__).resolve().parents[2]/'current/search_rl_reward_20261022')
+    p.add_argument('--output',type=Path,default=Path(__file__).resolve().parents[2]/'current/search_rl/reward_20261022')
     p.add_argument('--once',action='store_true');p.add_argument('--interval',type=float,default=3.)
     args=p.parse_args()
     try:

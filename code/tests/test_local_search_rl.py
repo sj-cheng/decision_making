@@ -232,7 +232,7 @@ class LocalProtocolTests(unittest.TestCase):
     def test_warm_start_zero_added_weights_preserves_mean(self):
         from learning.gaussian_policy_network import GaussianPolicyNetwork
         p=configure_problem('two');s=p.initialize()
-        legacy=GaussianPolicyNetwork(p,0,path=str(ROOT/'current/memory_observation_v3/models/model_policy_l45_i0.pt'))
+        legacy=GaussianPolicyNetwork(p,0,path=str(ROOT/'current/memory_observation/v3/models/model_policy_l45_i0.pt'))
         x=np.random.default_rng(8).normal(size=(5,OBS_DIM)).astype(np.float32)
         with torch.no_grad():
             old,_=legacy(torch.from_numpy(x[:,:BASE_DIM]),training=True)

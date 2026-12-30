@@ -20,7 +20,7 @@ import run_search_rl_reward_experiment as study
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--output',type=Path,default=study.trainer.ROOT/'current/search_rl_reward_20261022')
+    p.add_argument('--output',type=Path,default=study.trainer.ROOT/'current/search_rl/reward_20261022')
     p.add_argument('--workers',type=int,default=8)
     p.add_argument('--curve-per-layout',type=int,default=20)
     args=p.parse_args();out=args.output.resolve()

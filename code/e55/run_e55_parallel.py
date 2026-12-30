@@ -49,7 +49,7 @@ def config(method):
 
 
 def init():
-    banks=ROOT/'current/trajectory_visualizations_20261107'
+    banks=ROOT/'current/plots/trajectory_visualizations_20261107'
     cases=[]
     omitted=[]
     for name in ('dense_obstacles','hard_initials'):

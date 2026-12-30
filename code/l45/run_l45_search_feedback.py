@@ -1226,7 +1226,7 @@ def report(args, result):
              '本轮结束，不自动延长训练、增加搜索预算、扫奖励或对手配比。', '']
     (args.output / 'REPORT.md').write_text('\n'.join(text))
     if not args.smoke:
-        path = ROOT / 'current/search_rl_diagnosis_20261022/REPORT.md'
+        path = ROOT / 'current/search_rl/diagnosis_20261022/REPORT.md'
         marker = '<!-- l45-search-feedback-complete -->'
         if marker not in path.read_text():
             with path.open('a') as stream:

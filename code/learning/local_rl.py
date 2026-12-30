@@ -143,7 +143,7 @@ class PolicyBundle:
                              reward='fixed_team_mean_environment_v1', gamma=1., value_validated=False)
         if not scratch:
             if model_dir is None:
-                model_dir = Path(__file__).resolve().parents[2] / 'current/memory_observation_v3/models'
+                model_dir = Path(__file__).resolve().parents[2] / 'current/memory_observation/v3/models'
             for robot, actor in enumerate(self.actors):
                 path=Path(model_dir) / f'model_policy_l{iteration}_i{robot}.pt'
                 actor.warm_start(path)

@@ -45,7 +45,7 @@ from solvers.baselines import RoleMaskedSolver, TeamSolver
 CODE = Path(__file__).resolve().parent
 ROOT = CODE.parents[1]
 DEFAULT_OUTPUT = ROOT / 'current/L系列实验输出/l45_ppo_control_20261022'
-SOURCE_MODELS = ROOT / 'current/memory_observation_v3/models'
+SOURCE_MODELS = ROOT / 'current/memory_observation/v3/models'
 TEAMS = ((0, 1), (2, 3))
 OPPONENTS = ('Policy Only', 'Search + Learning', 'Search Only')
 MODEL_NAMES = tuple(f'model_policy_l45_i{i}.pt' for i in range(4)) + ('model_value_l45.pt',)

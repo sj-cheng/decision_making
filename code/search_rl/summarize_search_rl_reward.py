@@ -25,7 +25,7 @@ def load_rows(root,split):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--output',type=Path,default=study.trainer.ROOT/'current/search_rl_reward_20261022')
+    p.add_argument('--output',type=Path,default=study.trainer.ROOT/'current/search_rl/reward_20261022')
     args=p.parse_args();out=args.output.resolve();extension=out/'completion_extension'
     experiment=json.loads((out/'experiment.json').read_text());config=experiment['config'];seeds=config['seeds']
     assert json.loads((out/'status.json').read_text())['phase']=='complete'

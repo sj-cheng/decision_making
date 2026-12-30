@@ -158,7 +158,7 @@ def action_diagnostics(output, source, execution='mean'):
 
 
 def history_diagnostics(source, output):
-    roots = [source.parents[1] / name / source.name for name in ('search_rl_v1', 'search_rl_v2_parallel', 'search_rl_v3_overlap')]
+    roots = [source.parents[1] / name / source.name for name in ('v1', 'v2_parallel', 'v3_overlap')]
     metrics, episodes, validations = [], [], []
     for segment in roots:
         for filename, destination in [('train_metrics.jsonl', metrics), ('ppo_episodes.jsonl', episodes)]:

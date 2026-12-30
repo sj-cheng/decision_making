@@ -31,7 +31,7 @@ exec "$python_bin" "$script_dir/benchmark_baselines.py" \
   --seeds 5 --large-seeds 1 --episodes 200 \
   --search-only-budget 3000 --search-learning-budget 1000 --large-budget 50000 \
   --beta-policy 0.5 --beta-value 0.1 \
-  --model-dir "$repo_root/current/memory_observation_v3/models" \
+  --model-dir "$repo_root/current/memory_observation/v3/models" \
   --model-iteration 45 \
   --mappo-checkpoint "$repo_root/current/baselines/mappo_50k_v4.pt" \
   --mappo-device cpu --cpu-threads 1 \

@@ -325,8 +325,8 @@ def report(args,out,selected,short_rows,long_rows,search_rows):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--source',type=Path,default=trainer.ROOT/'current/search_rl_v3_overlap/pilot_seed0')
-    p.add_argument('--output',type=Path,default=trainer.ROOT/'current/search_rl_reward_20261022')
+    p.add_argument('--source',type=Path,default=trainer.ROOT/'current/search_rl/v3_overlap/pilot_seed0')
+    p.add_argument('--output',type=Path,default=trainer.ROOT/'current/search_rl/reward_20261022')
     p.add_argument('--seeds',type=int,nargs='+',default=[41,73]);p.add_argument('--workers',type=int,default=32)
     p.add_argument('--batch',type=int,default=64);p.add_argument('--short-episodes',type=int,default=128)
     p.add_argument('--long-episodes',type=int,default=1024);p.add_argument('--start-index',type=int,default=1024)
