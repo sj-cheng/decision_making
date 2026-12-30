@@ -158,12 +158,12 @@ def prepare(steps=100_000, smoke=False):
             raise RuntimeError('Could not generate fresh public geometry: '+family)
     manifest = dict(train=train,validation=validation,test=test,rejections=rejected)
     save(OUT/'bank/manifest.json',manifest)
-    protected = {str(ROOT/'code'/name):sha(ROOT/'code'/name) for name in (
+    protected = {str(p):sha(p) for p in map(repo_paths.source_file, (
         'run_e45b_role_free.py','run_e45f_generalization_benchmark.py','learning/e45g_ppo.py',
         'solvers/e45_team_adapter.py','solvers/e45b_joint_nte.py','e45f_scenarios.py',
         'learning/e45b_joint_network.py','solvers/e45f_baselines.py',
         'solvers/e45f_support_refinement.py','solvers/e45f_geometry_capacity.py',
-        'e45g_training_acceleration.py')}
+        'e45g_training_acceleration.py'))}
     for seed in SEEDS:
         path = CROOT/f'learning/x20/round_12/models/single_{seed}.npz'
         protected[str(path)] = sha(path)
@@ -188,15 +188,15 @@ def prepare(steps=100_000, smoke=False):
         open_repository_review=dict(url='https://github.com/thu-uav/Multi-UAV-pursuit-evasion',
             commit='c1041e822e3e0fafbaad687de4e5093db0742e0b',
             scope='README/env/source inspected; no reusable APF/DACOOP Python module found at this commit; no UAV installation'),
-        source_hashes={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in SOURCES},
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},
         protected_hashes=protected,bank_hashes=bank_hashes,upstream_hashes=upstream,
         independent_units='public history groups; worlds and network seeds are within-group repeats',
         inference='pilot descriptive estimates; no claim of converged strong MARL')
     save(OUT/'experiment.json',config)
     for name in SOURCES:
         dest = OUT/'source_snapshot'/name;dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.write_bytes((ROOT/'code'/name).read_bytes())
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45I_BASELINES_PROTOCOL_20261031.md').read_bytes())
+        dest.write_bytes(repo_paths.source_file(name).read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45I_BASELINES_PROTOCOL_20261031.md').read_bytes())
     emit(OUT,'registered',training_runs=6,steps_per_run=steps,test_groups=len(test),formal_tasks=config['formal_tasks'])
     return config
 

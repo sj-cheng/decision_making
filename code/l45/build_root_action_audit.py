@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 
-CODE = Path(__file__).resolve().parent
+CODE = _CODE_DIR
 BUILD = CODE / 'cpp/build_root_audit'
 
 

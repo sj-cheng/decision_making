@@ -39,7 +39,11 @@ def main():
     assert json.loads((OUT/'preflight.json').read_text())['passed']
     assert json.loads((OUT/'unit_tests.json').read_text())['passed']
     prior=json.loads((SOURCE/'DELIVERY_SHA256.json').read_text())
-    exclude={str(ROOT/'README.md'),str(ROOT/'文档/实验协议/L45_RESEARCH_DIRECTIONS_20261025.md'),str(ROOT/'Git提交后实验完整汇总_20261025.md')}
+    # Keep aliases used as absolute keys in historical delivery manifests.
+    exclude={str(ROOT/'README.md'), str(repo_paths.source_file('L45_RESEARCH_DIRECTIONS_20261025.md')),
+             str(ROOT/'docs/summaries/Git提交后实验完整汇总_20261025.md'),
+             str(ROOT/'文档/实验协议/L45_RESEARCH_DIRECTIONS_20261025.md'),
+             str(ROOT/'Git提交后实验完整汇总_20261025.md')}
     preserved={p:h for p,h in prior['files'].items() if p not in exclude}
     assert all(sha(p)==h for p,h in preserved.items())
     assert loader.verify()
@@ -51,7 +55,12 @@ def main():
                 links.append(target)
     archive={}
     for name,h in sources.items():
-        original=Path(name);dest=OUT/'source_snapshot'/original.relative_to(ROOT)
+        original=Path(name)
+        # This archive predates the l45/ and protocols/ source directories.
+        relative=original.relative_to(ROOT)
+        if original.parent in (_CODE_DIR/'l45', repo_paths.PROTOCOLS):
+            relative=Path('code')/original.name
+        dest=OUT/'source_snapshot'/relative
         dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(original,dest)
         assert sha(dest)==h;archive[name]=dict(snapshot=str(dest),sha256=h)
     save(OUT/'source_snapshot.json',archive)
@@ -62,8 +71,9 @@ def main():
     save(OUT/'delivery_checks.json',summary)
     files=[p for directory in (OUT,SLOW) for p in directory.rglob('*') if p.is_file() and p.name!='DELIVERY_SHA256.json']
     files += [Path(p) for p in sources]
-    files += [ROOT/'code'/n for n in ('analyze_rollout_replan_experiment.py','report_rollout_replan_experiment.py','verify_rollout_replan_experiment.py')]
-    files += [ROOT/'README.md',ROOT/'文档/实验协议/L45_RESEARCH_DIRECTIONS_20261025.md',ROOT/'Git提交后实验完整汇总_20261025.md']
+    files += [repo_paths.source_file(name) for name in ('analyze_rollout_replan_experiment.py','report_rollout_replan_experiment.py','verify_rollout_replan_experiment.py')]
+    files += [ROOT/'README.md', repo_paths.source_file('L45_RESEARCH_DIRECTIONS_20261025.md'),
+              ROOT/'docs/summaries/Git提交后实验完整汇总_20261025.md']
     manifest={str(p.resolve()):sha(p) for p in files}
     save(OUT/'DELIVERY_SHA256.json',dict(files=manifest,count=len(manifest)))
     assert all(sha(p)==h for p,h in manifest.items())

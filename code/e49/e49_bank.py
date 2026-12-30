@@ -214,7 +214,8 @@ def allocation(split, tier):
 
 def prior_geometry_keys(out):
     keys = set(); files = 0
-    for path in sorted((ROOT/'current').glob('*/bank/**/*.json')):
+    banks = repo_paths.history_banks(ROOT/'current', out)
+    for path in sorted(p for bank in banks for p in bank.rglob('*.json')):
         if out.resolve() in path.resolve().parents: continue
         try:
             case = json.loads(path.read_text())

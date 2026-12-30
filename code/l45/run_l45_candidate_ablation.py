@@ -28,7 +28,7 @@ from solvers.candidate_ablation import CandidateAblationPUCT,cpp
 
 torch.set_num_threads(1)
 o=old.o
-ROOT,CODE=o.ROOT,o.CODE
+ROOT,CODE=o.ROOT,repo_paths.CODE
 SOURCE=old.DEFAULT_OUTPUT
 DEFAULT_OUTPUT=ROOT/'current/L系列实验输出/l45_candidate_ablation_20261024'
 SMOKE_OUTPUT=ROOT/'current/L系列实验输出/l45_candidate_ablation_smoke_20261024'
@@ -50,8 +50,8 @@ def config(args):
         recommended='old0:novalue',original_development_candidate='PR')
 
 def fingerprints():
-    paths=[Path(__file__),CODE/'build_candidate_ablation.py',CODE/'solvers/candidate_ablation.py',
-        CODE/'cpp/solvers/root_candidate_ablation.hpp',CODE/'L45_CANDIDATE_ABLATION.md',
+    paths=[Path(__file__),repo_paths.source_file('build_candidate_ablation.py'),CODE/'solvers/candidate_ablation.py',
+        CODE/'cpp/solvers/root_candidate_ablation.hpp',repo_paths.source_file('L45_CANDIDATE_ABLATION.md'),
         CODE/'cpp/build_candidate_ablation/build_manifest.json',Path(cpp.__file__)]
     return dict(files={str(p):o.sha(p) for p in paths},frozen_parent=old.fingerprints())
 
@@ -175,7 +175,7 @@ def prepare(args):
     lock_json(out/'cases.json',cases);lock_json(out/'all_cases.json',all_cases)
     sources[str(out/'cases.json')]=o.sha(out/'cases.json');sources[str(out/'all_cases.json')]=o.sha(out/'all_cases.json')
     lock_json(out/'experiment.json',dict(config=config(args),implementation=fingerprints(),models=registry(args),sources=sources))
-    shutil.copyfile(CODE/'L45_CANDIDATE_ABLATION.md',out/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_CANDIDATE_ABLATION.md'),out/'PLAN.md')
     runtime=out/'runtime';runtime.mkdir(exist_ok=True)
     shutil.copyfile(Path(cpp.__file__),runtime/Path(cpp.__file__).name)
     shutil.copyfile(CODE/'cpp/build_candidate_ablation/build_manifest.json',runtime/'build_manifest.json')

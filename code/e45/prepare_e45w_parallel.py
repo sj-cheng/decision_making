@@ -39,7 +39,7 @@ def main():
     for directory in ("e45b_role_free_joint_nte_20261027", "e45c_budget_scaling_20261028",
                       "e45f_generalization_benchmark_20261029", "e45g_rl_benchmark_20261030",
                       "e45j_repaired_benchmark_20261031", "e45v_fullstate_hasac_20261103"):
-        for p in (ROOT/"current"/directory/"bank").rglob("*.json"):
+        for p in (ROOT/"current/E系列实验输出"/directory/"bank").rglob("*.json"):
             item=read(p)
             if isinstance(item,dict) and "map" in item: known.add(geometry_key(item["map"]))
     train=[r|{"sha256":sha(r["path"]),"suite":"training"} for r in read(C/"bank/manifest.json")["entries"] if r["split"]=="train"]

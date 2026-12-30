@@ -62,7 +62,7 @@ def main():
     STATE.mkdir(parents=True,exist_ok=True)
     lock=(STATE/'lock').open('w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     if (STATE/'registry.json').exists():raise RuntimeError('Refuse duplicate repair coordinator')
-    sources=[ROOT/'code'/name for name in ('learning/e45w_support_recovery.py',
+    sources=[repo_paths.source_file(name) for name in ('learning/e45w_support_recovery.py',
         'run_e45w_repaired_training.py','run_e45w_repaired_planning.py',
         'run_e45w_repaired_evaluation.py','launch_e45w_repair.py',
         'watch_e45w_repair.py','tests/test_e45w_support_recovery.py',

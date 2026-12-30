@@ -257,12 +257,12 @@ def prepare(smoke=False,steps=500_000):
         gate_failure='stop this run with explicit failed learning gate; still evaluate its validation-selected policy',
         test_selection='fresh geometry, one per pattern x speed per family, no controller outcome selection',
         independent_units='18 ID /24 OOD histories; worlds and network seeds are within-history repeats',
-        source_hashes={str(ROOT/'code'/name):sha(ROOT/'code'/name) for name in SOURCES},
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},
         protected_hashes=protected,bank_hashes=bank,upstream_hashes=source['upstream_hashes'])
     save(OUT/'experiment.json',cfg)
     for name in SOURCES:
-        dest=OUT/'source_snapshot'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/'code'/name,dest)
-    shutil.copy2(ROOT/'文档/实验协议/E45J_REPAIRED_BENCHMARK_PROTOCOL_20261031.md',OUT/'PROTOCOL.md')
+        dest=OUT/'source_snapshot'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(repo_paths.source_file(name),dest)
+    shutil.copy2(ROOT/'docs/protocols/E45J_REPAIRED_BENCHMARK_PROTOCOL_20261031.md',OUT/'PROTOCOL.md')
     emit('registered',test_groups=len(test),formal_tasks=cfg['formal_tasks'],steps_per_run=steps)
     return cfg
 

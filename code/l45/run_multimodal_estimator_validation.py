@@ -42,7 +42,7 @@ def source_files():
         "solvers/local_pursuit.py", "estimator_audit_geometry.py",
         "estimator_validation_scenarios.py", "verify_l45_occlusion_scenarios.py",
         "tests/test_multimodal_estimator.py", "L45_MULTIMODAL_ESTIMATION.md"]
-    return {str(ROOT/"code"/name): sha(ROOT/"code"/name) for name in names}
+    return {str(src): sha(src) for src in map(repo_paths.source_file, names)}
 
 
 def freeze(output):

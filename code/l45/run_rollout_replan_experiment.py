@@ -100,7 +100,7 @@ def freeze():
     names=('run_rollout_replan_experiment.py','solvers/rollout_replan.py','L45_ROLLOUT_REPLAN_20261026.md','tests/test_rollout_replan.py')
     config=dict(methods=list(METHODS),main_pairs=[list(x) for x in MAIN],budget_ms=200.,simulation_cap=1000,depth=8,
         single_change='recompute original G geometric action from simulated own position and fixed root weighted belief in rollout',
-        source_hashes={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in names},
+        source_hashes={str(src): sha(src) for src in map(repo_paths.source_file, names)},
         original_sources_and_inputs=baseline['sources_and_inputs'],protected_sources=baseline['protected_before'],
         bank_frozen_sha256=sha(OUT/'bank_frozen.json'),baseline_experiment_sha256=sha(SOURCE/'experiment.json'),
         development_games=120,confirmation_games=240,bootstrap_draws=10000,bootstrap_seed=83120261026,

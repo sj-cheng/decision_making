@@ -146,12 +146,12 @@ def prepare():
         checkpoints=models,test_groups=len(entries),worlds=['AB','BA'],opponents=list(base.OPPONENTS),
         formal_tasks=len(entries)*2*2*3*2,online_budget_ms=200,training=False,performance_gate=False,
         primary='PRIOR minus PRODUCT raw team utility, grouped by public history; two-opponent simultaneous 95% intervals',
-        source_hashes={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in SOURCES},protected_hashes=protected,
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},protected_hashes=protected,
         bank_hashes={str(p):sha(p) for p in (OUT/'bank').rglob('*.json')},validation_entries=validation)
     save(OUT/'experiment.json',config)
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45D_PRIOR_PROTOCOL_20261029.md').read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45D_PRIOR_PROTOCOL_20261029.md').read_bytes())
     for p in SOURCES:
-        target=OUT/'source_snapshot'/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/'code'/p).read_bytes())
+        target=OUT/'source_snapshot'/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(repo_paths.source_file(p).read_bytes())
     return config
 
 

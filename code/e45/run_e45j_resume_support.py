@@ -103,11 +103,11 @@ def register():
         scope='public-only 0.125 support recovery after existing 0.5/0.25 failure; same interface for every arm and scoring replay',
         discretization_changed=True,earlier_training_steps=sum(r['steps'] for r in runs),resume_points=runs,
         unchanged_budget=500000,formal_episodes=5040,existing_fixed_episodes_reused=336,
-        source_hashes={str(ROOT/'code'/n):j.sha(ROOT/'code'/n) for n in FILES})
+        source_hashes={str(path):j.sha(path) for path in map(repo_paths.source_file, FILES)})
     j.save(OUT/'amendment_01.json',data)
     for name in FILES:
-        p=OUT/'amendment_01_source'/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/'code'/name,p)
-    shutil.copy2(ROOT/'文档/实验协议/E45J_SUPPORT125_AMENDMENT_20261031.md',OUT/'AMENDMENT_01.md')
+        p=OUT/'amendment_01_source'/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(repo_paths.source_file(name),p)
+    shutil.copy2(ROOT/'docs/protocols/E45J_SUPPORT125_AMENDMENT_20261031.md',OUT/'AMENDMENT_01.md')
     print(json.dumps(data,ensure_ascii=False),flush=True)
 
 

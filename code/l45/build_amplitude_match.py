@@ -13,7 +13,7 @@ import subprocess
 import sys
 from build_deployment_search import digest,replace_once
 
-CODE=Path(__file__).resolve().parent
+CODE=_CODE_DIR
 BUILD=CODE/'cpp/build_amplitude_match'
 
 def main():

@@ -15,7 +15,7 @@ import pybind11
 
 
 def main():
-    root=Path(__file__).resolve().parent/'cpp'
+    root=_CODE_DIR/'cpp'
     build=root/'build_local_rl'
     subprocess.run(['cmake','-S',str(root),'-B',str(build),f'-DPYTHON_EXECUTABLE={sys.executable}',
                     f'-Dpybind11_DIR={pybind11.get_cmake_dir()}','-DCMAKE_BUILD_TYPE=Release'],check=True)

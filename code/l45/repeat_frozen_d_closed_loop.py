@@ -38,7 +38,7 @@ def main():
     baseline=json.loads((SOURCE/'experiment.json').read_text())
     assert all(original.sha(p)==h for p,h in (baseline['sources_and_inputs']|baseline['protected_before']).items())
     requests=original.tasks('confirmation')
-    sources=[Path(__file__),ROOT/'文档/实验协议/L45_SEARCH_DIAGNOSIS_REPEAT_20261026.md']
+    sources=[Path(__file__),repo_paths.source_file('L45_SEARCH_DIAGNOSIS_REPEAT_20261026.md')]
     sources += [ROOT/'code/l45/diagnose_frozen_d_root_rollout.py']
     config=dict(role='exact repeat of previous closed-loop confirmation; not a new independent test',
         games=144,public_groups=24,seeds_changed=False,controller_changed=False,estimator_changed=False,

@@ -26,7 +26,7 @@ from solvers.interception_puct import InterceptionPUCT, cpp
 
 torch.set_num_threads(1)
 o,s=previous.o,previous.s
-ROOT,CODE=o.ROOT,o.CODE
+ROOT,CODE=o.ROOT,repo_paths.CODE
 SOURCE=previous.DEFAULT_OUTPUT
 DEFAULT_OUTPUT=ROOT/'current/L系列实验输出/l45_interception_guidance_20261024'
 SMOKE_OUTPUT=ROOT/'current/L系列实验输出/l45_interception_guidance_smoke_20261024'
@@ -60,8 +60,8 @@ def registry(args):
     return {'O':dict(models=str(directory),model_hash=o.model_fingerprint(directory))}
 
 def fingerprints():
-    paths=[Path(__file__),CODE/'cpp/solvers/interception_guidance.hpp',CODE/'build_interception_search.py',
-           CODE/'solvers/interception_puct.py',CODE/'L45_INTERCEPTION_GUIDANCE.md',
+    paths=[Path(__file__),CODE/'cpp/solvers/interception_guidance.hpp',repo_paths.source_file('build_interception_search.py'),
+           CODE/'solvers/interception_puct.py',repo_paths.source_file('L45_INTERCEPTION_GUIDANCE.md'),
            CODE/'cpp/build_interception/build_manifest.json']
     binary=Path(cpp.__file__)
     return dict(files={str(p):o.sha(p) for p in paths+[binary]},parent=previous.fingerprints())
@@ -94,7 +94,7 @@ def prepare(args):
         models=registry(args),sources=sources,history={str(p):o.sha(p) for p in history}))
     lock_json(args.output/'scenario_independence.json',dict(historical_scenes=old_n,
         new_scenes=len(used)-old_n,overlap=0,all_stages_frozen=True))
-    shutil.copyfile(CODE/'L45_INTERCEPTION_GUIDANCE.md',args.output/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_INTERCEPTION_GUIDANCE.md'),args.output/'PLAN.md')
     return banks
 
 def effective(uid,reg):

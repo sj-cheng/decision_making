@@ -84,7 +84,7 @@ def freeze():
         'verify_l45_occlusion_scenarios.py','estimator_audit_geometry.py','audit_frozen_d_search_interface.py',
         'run_frozen_d_closed_loop.py','problems/example8.py','solvers/c_puct.py')
     protected=('param.py','cpp/bindings.cpp','cpp/problems/example8.hpp','cpp/problems/problem.hpp')
-    paths=[ROOT/'code'/p for p in names]+[Path(cpp.__file__),FROZEN/'manifest.json',OLD/'manifest.json',OUT/'bank_frozen.json']
+    paths=[repo_paths.source_file(name) for name in names]+[Path(cpp.__file__),FROZEN/'manifest.json',OLD/'manifest.json',OUT/'bank_frozen.json']
     for e in development_entries():
         paths.extend(OLD/e[k] for k in ('public','environment'))
     prior=ROOT/'current/L系列实验输出/l45_rollout_replan_exact_20261026'
@@ -105,7 +105,7 @@ def freeze():
         folder=OUT/'source_snapshot'
         for name in names:
             dst=folder/name;dst.parent.mkdir(parents=True,exist_ok=True)
-            dst.write_bytes((ROOT/'code'/name).read_bytes())
+            dst.write_bytes(repo_paths.source_file(name).read_bytes())
     loader.verify()
     frozen=json.loads((OUT/'bank_frozen.json').read_text())
     assert all(sha(p)==h for p,h in frozen['files'].items())

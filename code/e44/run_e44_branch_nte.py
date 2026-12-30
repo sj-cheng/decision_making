@@ -121,7 +121,7 @@ def prepare():
             protected[str(p)] = sha(p)
     for folder in ('l45_nte_d_local_baseline_20261027','l45_candidate_prior_30e_20261026','l45_candidate_prior_train_20261026'):
         for name in ('REPORT.md','experiment.json','training.json','models_frozen.json','decision.json','teacher_gate.json'):
-            p = ROOT/'current'/folder/name
+            p = ROOT/'current/L系列实验输出'/folder/name
             if p.exists():
                 protected[str(p)] = sha(p)
     for name in ('param.py','cpp/bindings.cpp','cpp/problems/example8.hpp'):
@@ -154,14 +154,14 @@ def prepare():
         statistics='10000 public-history grouped paired bootstrap; 10 simultaneous primary intervals (5 contrasts x 2 target conditions); retain worlds/seeds',
         minimum_useful_cost_improvement=1.,reliable_gain='upper simultaneous CI <0; mean<=-1; all seeds improve; observed success does not decrease (not noninferiority proof); both compared arms have zero registered 200ms overruns',
         serial_timing=True,threads=1,cpu_affinity=sorted(os.sched_getaffinity(0)),
-        source_hashes={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in SOURCE_NAMES},
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCE_NAMES)},
         protected_hashes=protected,bank_hashes={str(p):sha(p) for p in (OUT/'bank').rglob('*.json')},
         exact_original_NTE_reproduction=False)
     save(OUT/'experiment.json',config)
     for name in SOURCE_NAMES:
         p = OUT/'source_snapshot'/name;p.parent.mkdir(parents=True,exist_ok=True)
-        p.write_bytes((ROOT/'code'/name).read_bytes())
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E44_PROTOCOL_20261027.md').read_bytes())
+        p.write_bytes(repo_paths.source_file(name).read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E44_PROTOCOL_20261027.md').read_bytes())
     write_live_report('协议已冻结；接口检查待执行。')
     emit(stage='registered',formal_training_started=False,evaluation_games=config['evaluation_games'])
     return config

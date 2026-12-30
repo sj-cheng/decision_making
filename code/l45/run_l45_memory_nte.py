@@ -81,6 +81,7 @@ def historical_geometry(output):
         if not folder.is_dir() or folder.resolve()==output:continue
         for pattern in ('**/scenarios.json','**/bank.json','**/cases.json','**/all_cases.json','**/diagnostic_bank.json'):
             for path in folder.glob(pattern):
+                if path.resolve().is_relative_to(output.resolve()):continue
                 result[str(path)]=sha(path)
                 def scan(v):
                     if isinstance(v,dict):

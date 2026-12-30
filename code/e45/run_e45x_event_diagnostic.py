@@ -59,9 +59,10 @@ def register(output,smoke=False):
             for row in candidates[:1 if smoke else 2]:
                 maps.append(row|dict(audit_split=split))
     if smoke:maps=maps[:1]
-    files=[ROOT/'code'/n for n in ('learning/e45x_event_diagnostic.py','run_e45x_event_diagnostic.py',
+    source_names=('learning/e45x_event_diagnostic.py','run_e45x_event_diagnostic.py',
         'watch_e45x_event_diagnostic.py','tests/test_e45x_event_diagnostic.py',
-        'E45X_FIRST_CAPTURE_DIAGNOSTIC_PROTOCOL_20261104.md')]
+        'E45X_FIRST_CAPTURE_DIAGNOSTIC_PROTOCOL_20261104.md')
+    files=[repo_paths.source_file(n) for n in source_names]
     inherited=read(W/'component_source_manifest.json')['files']
     inherited.update(read(W/'repair_coordinator/source_manifest.json')['files'])
     files_hash={str(p):sha(p) for p in files}|inherited
@@ -87,8 +88,8 @@ def register(output,smoke=False):
         sealed_W_test_read=False)
     output.mkdir(parents=True,exist_ok=True);write(output/'experiment.json',cfg)
     snapshot=output/'source_snapshot'
-    for p in files:
-        q=snapshot/p.relative_to(ROOT/'code');q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(p.read_bytes())
+    for name,p in zip(source_names,files):
+        q=snapshot/name;q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(p.read_bytes())
     return cfg
 
 

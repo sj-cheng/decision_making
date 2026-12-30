@@ -27,7 +27,7 @@ from solvers.candidate_ablation import CandidateAblationPUCT
 
 torch.set_num_threads(1)
 old,o=parent.old,parent.o
-ROOT,CODE=o.ROOT,o.CODE
+ROOT,CODE=o.ROOT,repo_paths.CODE
 SOURCE=parent.DEFAULT_OUTPUT
 DEFAULT_OUTPUT=ROOT/'current/L系列实验输出/l45_direction_validation_20261024'
 SMOKE_OUTPUT=ROOT/'current/L系列实验输出/l45_direction_validation_smoke_20261024'
@@ -62,7 +62,7 @@ def settings(args,role=1):
         search_only_budget=c['search_only_budget'],search_depth=100,beta_policy=.5,beta_value=0. if role else .1)
 
 def fingerprints():
-    files=[Path(__file__),CODE/'L45_DIRECTION_VALIDATION.md',CODE/'tests/test_l45_direction_validation.py']
+    files=[Path(__file__),repo_paths.source_file('L45_DIRECTION_VALIDATION.md'),CODE/'tests/test_l45_direction_validation.py']
     return dict(files={str(p):o.sha(p) for p in files},frozen_parent=parent.fingerprints())
 
 def registry(args):
@@ -167,7 +167,7 @@ def prepare(args):
     sources[str(SOURCE/'experiment.json')]=o.sha(SOURCE/'experiment.json')
     sources[str(ROOT/'current/L系列实验输出/l45_amplitude_match_20261024/results.json')]=o.sha(ROOT/'current/L系列实验输出/l45_amplitude_match_20261024/results.json')
     lock_json(out/'experiment.json',dict(config=config(args),implementation=fingerprints(),models=reg,sources=sources))
-    shutil.copyfile(CODE/'L45_DIRECTION_VALIDATION.md',out/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_DIRECTION_VALIDATION.md'),out/'PLAN.md')
     runtime=out/'runtime';runtime.mkdir(exist_ok=True)
     binary=Path(parent.cpp.__file__);shutil.copyfile(binary,runtime/binary.name)
     shutil.copytree(CODE/'cpp/build_candidate_ablation/source',runtime/'candidate_source',dirs_exist_ok=True)

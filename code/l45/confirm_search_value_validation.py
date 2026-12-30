@@ -34,7 +34,7 @@ def main():
         names=('audit_search_value_validation_v2.py','tests/test_search_value_audit_v2.py',
             'L45_SEARCH_VALUE_AUDIT_CORRECTION_20261026.md','confirm_search_value_validation.py')
         record=dict(role='verification correction only; algorithm and design unchanged',
-            source_hashes={str(experiment.ROOT/'code'/n):experiment.sha(experiment.ROOT/'code'/n) for n in names},
+            source_hashes={str(src): experiment.sha(src) for src in map(repo_paths.source_file, names)},
             original_audit_sha256=experiment.sha(out/'development/postrun_audit.json'),
             original_decision_sha256=experiment.sha(out/'decision.json'),
             corrected_development_audit_sha256=experiment.sha(corrected),

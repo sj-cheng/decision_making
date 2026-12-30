@@ -129,7 +129,7 @@ def prepare():
             models[arm][str(seed)]=path;protected[path]=frozen[path]
     known=set()
     for directory in ('e45b_role_free_joint_nte_20261027','e45c_budget_scaling_20261028','e45d_prior_correlation_20261029'):
-        for path in (ROOT/'current'/directory/'bank').glob('*/*.json'):
+        for path in (ROOT/'current/E系列实验输出'/directory/'bank').glob('*/*.json'):
             known.add(geometry_key(read(path)['map']))
     entries=[];validation=[];rejections=[];namespace=BASE_SEED+(1000000 if SMOKE else 0)
     for suite,families in (('benchmark',ID_FAMILIES),('generalization',OOD_FAMILIES)):
@@ -178,12 +178,12 @@ def prepare():
         online_budget_ms=200,training=False,performance_gate=False,reuse_old_results=False,
         baseline_scope='Matched original UCT with geometric or VOO-style proposal; not complete VOMCPOW or original NTE replication',
         primary='Per suite, SINGLE_PRIOR minus nine comparators x two opponents; 18 simultaneous intervals, stratified public-history bootstrap10000',
-        source_hashes={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in SOURCES},protected_hashes=protected,
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},protected_hashes=protected,
         bank_hashes={str(p):sha(p) for p in (OUT/'bank').rglob('*.json')},validation_entries=validation)
     save(OUT/'experiment.json',config)
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45F_GENERALIZATION_PROTOCOL_20261029.md').read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45F_GENERALIZATION_PROTOCOL_20261029.md').read_bytes())
     for p in SOURCES:
-        target=OUT/'source_snapshot'/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/'code'/p).read_bytes())
+        target=OUT/'source_snapshot'/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(repo_paths.source_file(p).read_bytes())
     gallery(entries)
     return config
 

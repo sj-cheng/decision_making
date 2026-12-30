@@ -11,4 +11,11 @@ case "${1##*/}" in
     e85_data.py|e85_rl.py|e85_eval.py|e85_dispatch.py|e84_train.py)
         export E85_FAST_CPU=${E85_FAST_CPU:-1} ;;
 esac
+if [[ ${1:-} == experiments/*.py && -f "../../$1" ]]; then
+    set -- "../../$1" "${@:2}"
+fi
+if [[ ${1:-} =~ ^e(8[45])_[[:alnum:]_]+\.py$ ]]; then
+    script="../../experiments/E0${BASH_REMATCH[1]}/$1"
+    if [[ -f "$script" ]]; then set -- "$script" "${@:2}"; fi
+fi
 exec taskset -c "$cpus" python -u "$@" >>"$out/logs/$name.log" 2>&1

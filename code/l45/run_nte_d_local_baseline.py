@@ -104,7 +104,7 @@ def prepare():
         protected[str(p)] = sha(p)
     for folder in ('l45_candidate_prior_30e_20261026', 'l45_candidate_prior_train_20261026',
                    'l45_search_value_20261026', 'l45_corner_turn_estimator_20261025/frozen_estimator'):
-        for p in (ROOT/'current'/folder).rglob('*'):
+        for p in (ROOT/'current/L系列实验输出'/folder).rglob('*'):
             if p.is_file() and '__pycache__' not in p.parts and p.suffix not in ('.nbc', '.nbi'):
                 protected[str(p)] = sha(p)
     reuse = ('solvers/search_value_belief.py', 'solvers/frozen_d_search_interface.py',
@@ -144,7 +144,7 @@ def prepare():
         primary_comparisons=['NPI - M0', 'NPIV - NPI', 'NPIV - DIRECT'],
         statistics=dict(groups=18, draws=10000, seed=BASE_SEED+1,
             correction='max absolute centered bootstrap simultaneous radius across 3 mean-cost differences'),
-        source_hashes={str(ROOT/'code'/p): sha(ROOT/'code'/p) for p in SOURCE_NAMES+reuse},
+        source_hashes={str(src): sha(src) for src in map(repo_paths.source_file, SOURCE_NAMES+reuse)},
         protected_hashes=protected,
         bank_hashes={str(p): sha(p) for p in (OUT/'bank').rglob('*.json')},
         deployment_changed=False, D_changed=False, new_geometry_generator=False, ppo=False,
@@ -153,8 +153,8 @@ def prepare():
     for p in SOURCE_NAMES+reuse:
         target = OUT/'source_snapshot'/p
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((ROOT/'code'/p).read_bytes())
-    (OUT/'PLAN.md').write_bytes((ROOT/'NTE_D_局部观测研究计划_20261027.md').read_bytes())
+        target.write_bytes(repo_paths.source_file(p).read_bytes())
+    (OUT/'PLAN.md').write_bytes((ROOT/'docs/research/NTE_D_局部观测研究计划_20261027.md').read_bytes())
     (OUT/'PROTOCOL.md').write_text(protocol_text(), encoding='utf-8')
     emit(stage='registered', train_maps=24, validation_maps=6, test_maps=18,
          teacher_gate_states=12, wall_cap_seconds=21600, training_started=False)

@@ -15,4 +15,10 @@ exec 9>"$v/$name.lock"
 flock -n 9
 exec >>"$v/logs/$name.log" 2>&1
 echo "$(date) $*"
+if [[ ${1:-} == experiments/*.py && -f "../../$1" ]]; then
+    set -- "../../$1" "${@:2}"
+fi
+if [[ ${1:-} =~ ^e87_p4_[[:alnum:]_]+\.py$ && -f "../../experiments/E087/P04/$1" ]]; then
+    set -- "../../experiments/E087/P04/$1" "${@:2}"
+fi
 exec nice -n 8 python -u "$@"

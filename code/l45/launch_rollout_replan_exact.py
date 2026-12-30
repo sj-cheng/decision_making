@@ -32,7 +32,7 @@ def freeze():
     result=_freeze()
     names=('solvers/rollout_geometry_exact.py','launch_rollout_replan_exact.py','tests/test_rollout_geometry_exact.py','L45_ROLLOUT_REPLAN_EXACT_EXECUTION_20261026.md')
     revision=dict(role='exact execution reuse; rollout policy unchanged at equal complete simulations',
-        source_hashes={str(experiment.ROOT/'code'/n):experiment.sha(experiment.ROOT/'code'/n) for n in names},
+        source_hashes={str(src): experiment.sha(src) for src in map(repo_paths.source_file, names)},
         preceding_execution_stop_sha256=experiment.sha(OLD_OUT/'execution_stop_record.json'),
         preceding_development_is_partial=True,confirmation_bank_originally_frozen_sha256=experiment.sha(OLD_OUT/'bank_frozen.json'),
         confirmation_evaluated_before_revision=False,parameters_changed=False,neural_training=False,deployment_changed=False)

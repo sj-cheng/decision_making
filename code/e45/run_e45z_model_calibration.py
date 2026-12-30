@@ -250,7 +250,7 @@ def main(args):
     cfg=x.read(X/'experiment.json');x.verify(cfg)
     roots=x.read(X/'root_manifest.json')['roots']
     paths=[Path(__file__),ROOT/'code/tests/test_e45z_model_calibration.py',ROOT/'code/e45/watch_e45z_model_calibration.py',
-           ROOT/'文档/实验协议/E45Z_MODEL_CALIBRATION_PROTOCOL_20261104.md']
+           ROOT/'docs/protocols/E45Z_MODEL_CALIBRATION_PROTOCOL_20261104.md']
     sources={str(p):x.sha(p) for p in paths}|cfg['source_hashes']
     ycfg=x.read(ROOT/'current/E系列实验输出/e45y_compute_allocation_20261104/experiment.json')
     sources.update(ycfg['source_hashes'])
@@ -262,7 +262,7 @@ def main(args):
         event_names=EVENT_NAMES,W_test_read=False)
     x.write(output/'experiment.json',settings)
     for path in paths:
-        snapshot=output/'source_snapshot'/path.relative_to(ROOT/'code')
+        snapshot=output/'source_snapshot'/repo_paths.snapshot_name(path)
         snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(path.read_bytes())
     def verify():
         for name,h in sources.items():assert x.sha(name)==h,name

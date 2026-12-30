@@ -168,8 +168,7 @@ def prepare(out,smoke=False):
         return cfg
     from e45f_scenarios import ID_FAMILIES,OOD_FAMILIES,new_id_case,shifted_case,geometry_key
     known=set();old_files=0
-    for folder in (ROOT/'current').glob('*/bank'):
-        if folder.parent==out:continue
+    for folder in repo_paths.history_banks(ROOT/'current', out):
         for p in folder.rglob('*.json'):
             try:
                 item=read(p)
@@ -212,16 +211,19 @@ def prepare(out,smoke=False):
     model_files={str(p):sha(p) for p in OLD_MODELS.glob('*.npz')}
     assert all(str(OLD_MODELS/f'{kind}_{seed}.npz') in model_files for kind in ('single','joint') for seed in SEEDS)
     # Runtime dependencies, rather than only newly authored files, are frozen.
-    source_files={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in (
+    source_names=(
         'run_e46_geometry_teacher.py','learning/e46_geometry_teacher.py','E46_GEOMETRY_TEACHER_PROTOCOL_20261105.md',
         'solvers/e45b_joint_nte.py','solvers/e45f_baselines.py','solvers/e45_team_adapter.py',
         'learning/e45b_joint_network.py','learning/e45w_support_recovery.py','learning/e45g_ppo.py',
         'solvers/e45f_support_refinement.py','solvers/e45f_geometry_capacity.py',
         'run_e45b_role_free.py','run_e45w_planning_evaluation.py','e45f_scenarios.py','e45b_scenarios.py',
-        'run_e45_team_pilot.py','e45c_capture_audit.py','e45b_sensor_audit.py','tests/test_e46_geometry_teacher.py')}
-    for p in source_files:
-        target=out/'source_snapshot'/Path(p).relative_to(ROOT/'code')
-        target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(Path(p).read_bytes())
+        'run_e45_team_pilot.py','e45c_capture_audit.py','e45b_sensor_audit.py','tests/test_e46_geometry_teacher.py')
+    source_files={}
+    for name in source_names:
+        source=repo_paths.source_file(name)
+        source_files[str(source)]=sha(source)
+        target=out/'source_snapshot'/name
+        target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(source.read_bytes())
     cfg=dict(experiment='E46',created=stamp(),smoke=smoke,entries=entries,attempts=attempts,
         model_hashes=model_files,source_hashes=source_files,seeds=list(SEEDS),base_seed=BASE,
         collection_simulations=4 if smoke else 64,teacher_simulations=8 if smoke else 256,
@@ -236,7 +238,7 @@ def prepare(out,smoke=False):
         train_configurations=dict(L1=['single','OLD_JOINT'],L2=['single','GEOM'],
                                   L3=['joint','OLD_JOINT'],L4=['joint','GEOM'],L5=['rank','POOL_UNIFORM']),
         physical_gpu_preference=[3,2,1],forbidden_gpu=[0],minimum_reserved_logical_cpus=20,
-        protocol_sha256=source_files[str(ROOT/'文档/实验协议/E46_GEOMETRY_TEACHER_PROTOCOL_20261105.md')])
+        protocol_sha256=source_files[str(ROOT/'docs/protocols/E46_GEOMETRY_TEACHER_PROTOCOL_20261105.md')])
     write(out/'experiment.json',cfg)
     write(out/'bank/manifest.json',dict(entries=entries))
     write(out/'preparation_progress.json',dict(stage='complete',maps=len(entries),time=stamp()))

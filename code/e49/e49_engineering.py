@@ -32,7 +32,7 @@ def _runner_functions(text):
 def core_fingerprint():
     """Physics/controller/audit and runner bodies; report/CLI changes excluded."""
     root=Path(__file__).resolve().parents[2]
-    modules={name:hashlib.sha256((root/'code'/name).read_bytes()).hexdigest()
+    modules={name:hashlib.sha256((root/'code/e49'/name).read_bytes()).hexdigest()
              for name in ('e49_rules.py','e49_controllers.py','e49_audit.py')}
     native=root/'current/E系列实验输出/e49_persistent_pursuit_benchmark_20261108/cpp/source/problems/example8.hpp'
     return dict(modules=modules,runner_functions=_runner_functions((root/'code/e49/run_e49_benchmark.py').read_text()),

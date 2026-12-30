@@ -28,7 +28,7 @@ from solvers.search_contribution import ContributionPUCT,cpp
 
 torch.set_num_threads(1)
 o,old=prior.o,prior.old
-ROOT,CODE=o.ROOT,o.CODE
+ROOT,CODE=o.ROOT,repo_paths.CODE
 SOURCE=prior.DEFAULT_OUTPUT
 DEFAULT_OUTPUT=ROOT/'current/L系列实验输出/l45_search_contribution_20261024'
 SMOKE_OUTPUT=ROOT/'current/L系列实验输出/l45_search_contribution_smoke_20261024'
@@ -55,8 +55,8 @@ def config(args):
         geometry_timed_reuse=True,serial_fixed=True,serial_timed=True,adoption=False,recommended='old0:novalue')
 
 def fingerprints():
-    files=[Path(__file__),CODE/'build_search_contribution.py',CODE/'solvers/search_contribution.py',
-        CODE/'L45_SEARCH_CONTRIBUTION.md',CODE/'tests/test_l45_search_contribution.py',
+    files=[Path(__file__),repo_paths.source_file('build_search_contribution.py'),CODE/'solvers/search_contribution.py',
+        repo_paths.source_file('L45_SEARCH_CONTRIBUTION.md'),CODE/'tests/test_l45_search_contribution.py',
         CODE/'cpp/build_search_contribution/build_manifest.json',Path(cpp.__file__)]
     return dict(files={str(p):o.sha(p) for p in files},parent=prior.fingerprints())
 
@@ -130,7 +130,7 @@ def prepare(args):
         platform=dict(system=platform.platform(),python=platform.python_version(),torch=str(torch.__version__),numpy=np.__version__),
         cost_estimate=dict(max_prefixes=config(args)['prefix_cap'],max_new_suffixes=config(args)['new_suffix_cap'],
             estimated_serial_minutes=[15,30],basis='fixed1000_and_timed50ms; shared_post_capture_states; opponent_search_separately_recorded')))
-    shutil.copyfile(CODE/'L45_SEARCH_CONTRIBUTION.md',out/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_SEARCH_CONTRIBUTION.md'),out/'PLAN.md')
     runtime=out/'runtime';runtime.mkdir(exist_ok=True)
     shutil.copyfile(Path(cpp.__file__),runtime/Path(cpp.__file__).name)
     shutil.copyfile(CODE/'cpp/build_search_contribution/build_manifest.json',runtime/'build_manifest.json')

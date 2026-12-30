@@ -10,6 +10,10 @@ from torch import nn
 from torch.nn import functional as F
 
 import e65_student as prev
+
+_REPO = Path(__file__).resolve().parents[2]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("experiments/E059", "experiments/E062")]
+
 from e62_students import events
 from e59_holdout import M
 from e62_followup import _legal

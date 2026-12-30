@@ -28,7 +28,7 @@ import run_l45_deployment_consistency as research
 from solvers.deployment_puct import DeploymentPUCT
 
 o,s,v,f=base.o,base.s,base.v,base.f
-ROOT,CODE=o.ROOT,o.CODE
+ROOT,CODE=o.ROOT,repo_paths.CODE
 SOURCE=research.DEFAULT
 DEFAULT_OUTPUT=ROOT/'current/L系列实验输出/l45_synchronous_search_20261024'
 SMOKE_OUTPUT=ROOT/'current/L系列实验输出/l45_synchronous_search_smoke_20261024'
@@ -51,7 +51,7 @@ def config(args):
 
 
 def fingerprints():
-    paths=[Path(__file__),CODE/'L45_SYNCHRONOUS_SEARCH.md',CODE/'run_l45_aq_once.py']
+    paths=[Path(__file__),repo_paths.source_file('L45_SYNCHRONOUS_SEARCH.md'),repo_paths.source_file('run_l45_aq_once.py')]
     return dict(files={str(p):o.sha(p) for p in paths},inherited=research.fingerprints())
 
 
@@ -84,7 +84,7 @@ def prepare(args):
         new_scenes=len(used)-old_count,overlap=0,history_reuse=False,all_phases_frozen=True))
     lock_json(out/'experiment.json',record)
     lock_json(out/'signature.json',dict(sha256=o.json_hash(dict(record=record,scenarios=o.sha(out/'scenarios.json')))))
-    shutil.copyfile(CODE/'L45_SYNCHRONOUS_SEARCH.md',out/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_SYNCHRONOUS_SEARCH.md'),out/'PLAN.md')
     verify(args);return banks
 
 

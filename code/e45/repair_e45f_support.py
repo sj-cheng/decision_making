@@ -90,7 +90,7 @@ def complete():
                     full_negative_history_replayed=True, training=False, sources={})
     for relative in ['repair_e45f_support.py', 'solvers/e45f_support_refinement.py',
                      'tests/test_e45f_support_refinement.py', 'tests/fixtures/e45f_empty_support_public.json']:
-        path = f.ROOT / 'code' / relative
+        path = repo_paths.source_file(relative)
         manifest['sources'][str(path)] = f.sha(path)
     f.save(OUT / 'AMENDMENT.json', manifest)
     f.save(OUT / 'original_invalid.json', original_bad)

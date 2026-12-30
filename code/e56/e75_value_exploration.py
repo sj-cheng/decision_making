@@ -4,6 +4,10 @@ import os
 from pathlib import Path
 
 import numpy as np
+import sys
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E074"))
+
 import e74b_value_campaign as campaign
 
 b = campaign.b

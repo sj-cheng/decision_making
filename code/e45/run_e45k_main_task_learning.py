@@ -92,7 +92,7 @@ def register(root, smoke=False):
     if smoke:
         train, probes, validation = train[:2], probes[:1], validation[:1]
     source_files = [Path(__file__).resolve(), ROOT/'code/tests/test_e45k_main_task_learning.py',
-                    ROOT/'文档/实验协议/E45K_MAIN_TASK_LEARNING_PROTOCOL_20261031.md',
+                    ROOT/'docs/protocols/E45K_MAIN_TASK_LEARNING_PROTOCOL_20261031.md',
                     ROOT/'code/learning/e45j_repaired_mappo.py',
                     ROOT/'code/learning/e45i_official_mappo.py',
                     ROOT/'code/learning/e45j_support125.py',
@@ -122,9 +122,9 @@ def register(root, smoke=False):
                parent_j_experiment_sha256=j.sha(JROOT/'experiment.json'))
     j.save(root/'experiment.json', cfg)
     for p in source_files:
-        dst=root/'source_snapshot'/p.relative_to(ROOT/'code');dst.parent.mkdir(parents=True,exist_ok=True)
+        dst=root/'source_snapshot'/repo_paths.snapshot_name(p);dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(p,dst)
-    shutil.copy2(ROOT/'文档/实验协议/E45K_MAIN_TASK_LEARNING_PROTOCOL_20261031.md',root/'PROTOCOL.md')
+    shutil.copy2(ROOT/'docs/protocols/E45K_MAIN_TASK_LEARNING_PROTOCOL_20261031.md',root/'PROTOCOL.md')
     return verify(root)
 
 

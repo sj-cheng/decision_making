@@ -88,7 +88,7 @@ def register(root,smoke=False):
     assert len(entries)==3 and all(e['split']=='train' for e in entries)
     if smoke:entries=entries[:1]
     files=[Path(__file__).resolve(),ROOT/'code/tests/test_e45l_marl_diagnosis.py',
-           ROOT/'文档/实验协议/E45L_MARL_DIAGNOSIS_PROTOCOL_20261101.md',ROOT/'code/e45/run_e45k_main_task_learning.py']
+           ROOT/'docs/protocols/E45L_MARL_DIAGNOSIS_PROTOCOL_20261101.md',ROOT/'code/e45/run_e45k_main_task_learning.py']
     protected=dict(j.read(k.DEFAULT_OUT/'experiment.json')['source_hashes'])
     protected.update(j.read(k.DEFAULT_OUT/'experiment.json')['protected_hashes'])
     starts={str(s):str(k.JROOT/f'learning/RMAPPO_{s}/latest.pt') for s in (17,29)}

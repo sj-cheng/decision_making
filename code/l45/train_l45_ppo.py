@@ -151,8 +151,11 @@ def implementation_files():
              'solvers/baselines.py', 'solvers/solver.py', 'util.py',
              'cpp/solvers/puct_v1.hpp', 'cpp/problems/example8.hpp', 'cpp/problems/problem.hpp',
              'cpp/learning/gaussian_policy_network.hpp', 'cpp/bindings.cpp']
-    return {name: sha(CODE / name) for name in names} | {
-        str(path.relative_to(CODE)): sha(path) for path in (CODE / 'cpp/build').glob('*.so')}
+    # Keep manifest keys stable across the move into experiment subdirectories.
+    relocated = {'train_l45_ppo.py': Path(__file__).resolve(),
+                 'benchmark_baselines.py': _CODE_DIR / 'benchmarks/benchmark_baselines.py'}
+    return {name: sha(relocated.get(name, _CODE_DIR / name)) for name in names} | {
+        str(path.relative_to(_CODE_DIR)): sha(path) for path in (_CODE_DIR / 'cpp/build').glob('*.so')}
 
 
 def load_actors(problem, directory=None, states=None):

@@ -2,6 +2,11 @@
 from e85_data import *
 from e84_pretrain import model
 from e83_models import nn,F,load
+import sys
+from pathlib import Path
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E083"))
+
 from e83_ppo import Value,ppo,norm
 from e81_eval import Direct
 from e69_reacquisition import prev,LocalSnapshot,LocalPlan,evaluate_minco_endpoint,SPEED,ACC

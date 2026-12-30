@@ -151,9 +151,10 @@ def warmup():
 
 
 def freeze(output):
-    sources={str(ROOT/'code'/name):sha(ROOT/'code'/name) for name in (
+    names=(
         'L45_WEIGHTED_SEARCH_INTERFACE.md','solvers/frozen_d_search_interface.py',
-        'audit_frozen_d_search_interface.py','estimator_audit_geometry.py','tests/test_frozen_d_search_interface.py')}
+        'audit_frozen_d_search_interface.py','estimator_audit_geometry.py','tests/test_frozen_d_search_interface.py')
+    sources={str(src): sha(src) for src in map(repo_paths.source_file, names)}
     manifest=SOURCE/'bank/manifest.json'
     bank=json.loads(manifest.read_text())['entries']
     inputs={str(manifest):sha(manifest)}

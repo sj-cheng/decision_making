@@ -13,6 +13,9 @@ from torch.nn import functional as F
 import e68_belief as prev
 from e59_imitation import FEATURES
 from e59_search import paired, save, read
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E060"))
+
 from e60_motion import SPEED, ACC, LocalSnapshot, evaluate_minco_endpoint
 from solvers.e50_distributed_runtime import LocalPlan
 

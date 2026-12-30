@@ -25,6 +25,7 @@ import sys
 import time
 
 CODE=Path(__file__).resolve().parent
+BENCHMARK = _CODE_DIR / "benchmarks/benchmark_local_obstacles.py"
 
 
 def main():
@@ -45,13 +46,19 @@ def main():
     def run(arguments,phase):
         arguments=list(map(str,arguments))
         status(phase,command=arguments)
-        result=subprocess.run([sys.executable,*map(str,arguments)],cwd=CODE,stdout=log,stderr=subprocess.STDOUT)
+        env = os.environ.copy()
+        if arguments[:2] == ['-m', 'unittest']:
+            paths = [str(_CODE_DIR), *(str(_CODE_DIR / name) for name in repo_paths.SERIES)]
+            if env.get('PYTHONPATH'):
+                paths.append(env['PYTHONPATH'])
+            env['PYTHONPATH'] = os.pathsep.join(paths)
+        result=subprocess.run([sys.executable,*arguments],cwd=CODE,env=env,stdout=log,stderr=subprocess.STDOUT)
         if result.returncode:
             status('failed',failed_phase=phase,exit_code=result.returncode)
             raise SystemExit(result.returncode)
     worker_args=['--workers',str(args.workers)]
     try:
-        run(['-m','unittest','discover','-s','tests','-p','test_*.py','-v'],'correctness_tests')
+        run(['-m','unittest','discover','-s',_CODE_DIR/'tests','-p','test_*.py','-v'],'correctness_tests')
         pilot=out/'pilot_seed0'
         from train_search_rl import implementation_hash
         profile_path=pilot/'profile.json'
@@ -75,10 +82,10 @@ def main():
             for budget in (200,500,1000):
                 evaluation=directory/f'evaluation_B{budget}';evaluation_dirs.append(str(evaluation))
                 methods=['distilled','ppo','search_distilled','search_ppo'] if budget==1000 else ['search_distilled','search_ppo']
-                run(['benchmark_local_obstacles.py','--checkpoint',directory/'export/policy.pt',
+                run([BENCHMARK,'--checkpoint',directory/'export/policy.pt',
                      '--reference',directory/'distilled.pt','--output',evaluation,'--budget',str(budget),
                      '--methods',*methods,*worker_args],f'formal_seed{seed}_evaluate_B{budget}')
-            run(['benchmark_local_obstacles.py','--checkpoint',directory/'export/policy.pt','--reference',directory/'distilled.pt',
+            run([BENCHMARK,'--checkpoint',directory/'export/policy.pt','--reference',directory/'distilled.pt',
                  '--output',directory/'empty_map','--layouts','none','--episodes','100',*worker_args],f'formal_seed{seed}_empty_map')
             # Fair scratch control: same fixed IL opponent and no IL anchor,
             # actor weights are random. Training histories use the same seeds.
@@ -86,7 +93,7 @@ def main():
             if not (scratch/'ppo_final.pt').exists():
                 run(['train_search_rl.py','--stage','ppo','--scratch','--anchor','0','--input',directory/'distilled.pt',
                      '--output',scratch,'--seed',str(seed),'--episodes','50000',*worker_args],f'scratch_seed{seed}_ppo')
-            run(['benchmark_local_obstacles.py','--checkpoint',scratch/'ppo_final.pt','--reference',directory/'distilled.pt',
+            run([BENCHMARK,'--checkpoint',scratch/'ppo_final.pt','--reference',directory/'distilled.pt',
                  '--output',scratch/'evaluation','--methods','scratch',*worker_args],f'scratch_seed{seed}_evaluate')
             ablation=out/f'no_belief_seed{seed}'
             ablation_common=['--output',ablation,'--seed',str(seed),'--without-belief','--episodes','50000',*worker_args]
@@ -94,17 +101,17 @@ def main():
                 run(['train_search_rl.py','--stage','distill',*ablation_common],f'no_belief_seed{seed}_distill')
             if not (ablation/'ppo_final.pt').exists():
                 run(['train_search_rl.py','--stage','ppo',*ablation_common],f'no_belief_seed{seed}_ppo')
-            run(['benchmark_local_obstacles.py','--checkpoint',ablation/'ppo_final.pt','--reference',directory/'distilled.pt',
+            run([BENCHMARK,'--checkpoint',ablation/'ppo_final.pt','--reference',directory/'distilled.pt',
                  '--output',ablation/'evaluation','--methods','no_belief',*worker_args],f'no_belief_seed{seed}_evaluate')
             if seed==0:
                 from learning.local_rl import PolicyBundle
                 legacy=PolicyBundle();legacy.save(out/'legacy.pt')
-                run(['benchmark_local_obstacles.py','--checkpoint',out/'legacy.pt','--reference',directory/'distilled.pt',
+                run([BENCHMARK,'--checkpoint',out/'legacy.pt','--reference',directory/'distilled.pt',
                      '--output',out/'legacy_evaluation','--methods','legacy','oracle_search','mappo_v4',*worker_args],'global_and_legacy_references')
         # Separate budget strata: never mix B=200 and B=1000 into one estimate.
         for budget in (200,500,1000):
             selected=[path for path in evaluation_dirs if path.endswith(f'B{budget}')]
-            run(['benchmark_local_obstacles.py','--aggregate',*selected,'--output',out/f'aggregate_B{budget}'],f'aggregate_B{budget}')
+            run([BENCHMARK,'--aggregate',*selected,'--output',out/f'aggregate_B{budget}'],f'aggregate_B{budget}')
         status('formal_complete',training_seeds=3)
     finally:
         log.close()

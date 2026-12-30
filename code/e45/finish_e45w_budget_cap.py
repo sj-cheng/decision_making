@@ -147,7 +147,7 @@ def main(args):
     archive=STATE/'cap_failure_before_finalization_20261105';archive.mkdir(exist_ok=False)
     for name in ('registry.json','progress.json'):shutil.copy2(STATE/name,archive/name)
     sources={str(p):train.sha(p) for p in [Path(__file__),ROOT/'code/tests/test_e45w_budget_cap.py',
-        ROOT/'文档/实验协议/E45W_BUDGET_CAP_FINALIZATION_20261105.md']}
+        ROOT/'docs/protocols/E45W_BUDGET_CAP_FINALIZATION_20261105.md']}
     train.write(archive/'new_source_manifest.json',dict(files=sources,no_scientific_recipe_change=True))
     manifest=train.read(train.MANIFEST);train.validate_manifest(manifest)
     def integrity():

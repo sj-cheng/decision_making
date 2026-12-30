@@ -19,7 +19,7 @@ from learning.e45b_joint_network import Runtime, KEYS, log_density
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'current/E系列实验输出/e45c_budget_scaling_20261028'
-OUT = ROOT / 'current/prior_feasibility_review_20261029'
+OUT = ROOT / 'current/归档/调研资料/2026-10-29_先验可行性评估'
 SEEDS = (17, 29, 43)
 KINDS = ('single', 'factorized', 'joint')
 INPUTS = {}

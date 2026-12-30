@@ -19,7 +19,7 @@ import sys
 
 from build_deployment_search import digest, replace_once
 
-CODE = Path(__file__).resolve().parent
+CODE = _CODE_DIR
 SOURCE = CODE / 'cpp'
 BUILD = CODE / 'cpp/build_v4'
 

@@ -242,7 +242,7 @@ def register(output,smoke):
         assert len(maps)==6
         assert all(sum(r['family']==family for r in maps)==2 for family in ('long_wall','wall_corner','multi_route'))
     paths=[Path(__file__),ROOT/'code/tests/test_e45z_confirmation.py',ROOT/'code/e45/watch_e45z_confirmation.py',
-        ROOT/'文档/实验协议/E45Z_CONFIRMATION_PROTOCOL_20261104.md']
+        ROOT/'docs/protocols/E45Z_CONFIRMATION_PROTOCOL_20261104.md']
     cfg=dict(name='E45-Z-confirm',smoke=smoke,source_maps=maps,warmup_map=training,
         actor_path=previous['actor_path'],actor_sha256=previous['actor_sha256'],
         source_hashes=old_z['source_hashes']|{str(p):x.sha(p) for p in paths},
@@ -257,7 +257,7 @@ def register(output,smoke):
         W_test_read=False,namespace=NAMESPACE)
     x.write(output/'experiment.json',cfg)
     for p in paths:
-        snapshot=output/'source_snapshot'/p.relative_to(ROOT/'code');snapshot.parent.mkdir(parents=True,exist_ok=True)
+        snapshot=output/'source_snapshot'/repo_paths.snapshot_name(p);snapshot.parent.mkdir(parents=True,exist_ok=True)
         snapshot.write_bytes(p.read_bytes())
     return cfg
 

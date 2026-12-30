@@ -10,6 +10,10 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+import sys
+
+_REPO = Path(__file__).resolve().parents[2]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("experiments/E062", "experiments/E064")]
 
 import e62_followup as old
 from e59_imitation import DIRECT, FEATURES, EXTRA, dump_rows, observation

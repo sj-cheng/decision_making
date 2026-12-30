@@ -17,6 +17,10 @@ from e80_common import OUT,SEEDS,e,a,m,torch,np,device,step
 from e80_d import MotionActor
 from e80_b import Team
 from e80_c import Predictor
+from pathlib import Path
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E079"))
+
 import e79_rl as old
 
 ROOT=OUT/'E'

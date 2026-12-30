@@ -86,6 +86,7 @@ def prepare(output):
     for parent in (ROOT/'current').iterdir():
         if not parent.is_dir() or parent.resolve()==output.resolve():continue
         for directory in parent.glob('**/cache'):
+            if directory.resolve().is_relative_to(output.resolve()):continue
             for p in directory.glob('*.json'):
                 if any(p.name.startswith(i+'_') for i in testids):contaminated.append(str(p))
     if contaminated:raise RuntimeError('Test histories already evaluated: '+str(contaminated[:4]))

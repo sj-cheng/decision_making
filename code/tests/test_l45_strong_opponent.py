@@ -106,7 +106,7 @@ class StrongOpponentTests(unittest.TestCase):
         used = s.history_scenes(files)
         for name in ('l45_value_off_confirm_20261023', 'l45_value_off_smoke_20261023',
                      'l45_value_off_startup_archive_20261023/formal'):
-            banks = s.o.read_json(s.ROOT / 'current' / name / 'scenarios.json')
+            banks = s.o.read_json(s.ROOT / 'current/L系列实验输出' / name / 'scenarios.json')
             self.assertIn(s.previous.physical_hash(next(iter(banks.values()))[0]), used)
         self.assertTrue(any('/rollouts/' in str(p) for p in files))
         identities = [s.previous.physical_hash(x) for group in self.banks.values() for x in group]

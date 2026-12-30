@@ -5,6 +5,11 @@ import csv
 import json
 
 import numpy as np
+import sys
+from pathlib import Path
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E087/P00"))
+
 from e87_p0_report import ROOT as BODY, BOOTSTRAPS, BOOT_SEED, check, paired
 from e87_p1.evaluation import PROTOCOL
 

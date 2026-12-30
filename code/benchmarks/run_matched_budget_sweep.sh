@@ -12,9 +12,16 @@ set -euo pipefail
 #   WORKERS=32 CHUNK_EPISODES=2 EPISODES=20 LARGE_SEEDS=1 ./run_matched_budget_sweep.sh
 # WORKERS=1 runs serially for dedicated timing measurements.
 
-ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
-PYTHON_BIN="${PYTHON_BIN:-/home/sjc/miniconda3/envs/dm_env_py311/bin/python}"
-OUTPUT_ROOT="${OUTPUT_ROOT:-${ROOT_DIR}/current/benchmarks/matched_budget_parallel_v1}"
+ROOT_DIR="$(cd -- "${ROOT_DIR:-$(dirname -- "${BASH_SOURCE[0]}")/../..}" && pwd -P)"
+if [[ -z "${PYTHON_BIN:-}" ]]; then
+  PYTHON_BIN="$HOME/miniconda3/envs/dm_env_py311/bin/python"
+  [[ -x "$PYTHON_BIN" ]] || PYTHON_BIN=python3
+fi
+OUTPUT_ROOT="${OUTPUT_ROOT:-current/benchmarks/matched_budget_parallel_v1}"
+# Resolve before changing directory, including overrides such as current/benchmarks/...
+if [[ "$OUTPUT_ROOT" != /* ]]; then
+  OUTPUT_ROOT="$ROOT_DIR/$OUTPUT_ROOT"
+fi
 EPISODES="${EPISODES:-200}"
 SEEDS="${SEEDS:-5}"
 LARGE_SEEDS="${LARGE_SEEDS:-1}"

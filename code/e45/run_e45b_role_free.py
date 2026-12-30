@@ -87,7 +87,7 @@ def prepare():
     protected=older['source_hashes']|older['protected_hashes']
     for name in ('experiment.json','decision.json','results.json','PROTOCOL.md'):
         for folder in ('e44_branch_conditioned_nte_20261027','e45_2v2_pilot_20261027'):
-            p=ROOT/'current'/folder/name
+            p=ROOT/'current/E系列实验输出'/folder/name
             if p.exists():protected[str(p)]=sha(p)
     architecture={k:dict(width=Network(k).width,parameters=sum(p.numel() for p in Network(k).parameters())) for k in KINDS}
     config=dict(experiment='E45-B',role_free=True,manual_assignment=False,manual_role_labels=False,geometry_teacher=False,
@@ -111,12 +111,12 @@ def prepare():
         performance_gate=False,complete_rounds_and_test_regardless_of_efficacy=True,smoke=SMOKE,wall_cap_seconds=WALL_CAP,
         statistics='18 public-history grouped paired bootstrap10000;12 simultaneous utility contrasts (6 x2opponents); all worlds/seeds retained',
         comparisons=['JOINT-AG','JOINT-FACT','JOINT-SINGLE','JOINT-DIRECT','JOINT-VALUE_U','JOINT-PRIOR'],
-        source_hashes={str(ROOT/'code'/s):sha(ROOT/'code'/s) for s in SOURCE_NAMES},protected_hashes=protected,
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCE_NAMES)},protected_hashes=protected,
         bank_hashes={str(p):sha(p) for p in (OUT/'bank').rglob('*.json')})
     save(OUT/'experiment.json',config)
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45B_ROLE_FREE_PROTOCOL_20261027.md').read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45B_ROLE_FREE_PROTOCOL_20261027.md').read_bytes())
     for s in SOURCE_NAMES:
-        p=OUT/'source_snapshot'/s;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/'code'/s).read_bytes())
+        p=OUT/'source_snapshot'/s;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(repo_paths.source_file(s).read_bytes())
     emit(stage='registered',rounds=config['rounds'],evaluation_games=config['evaluation_games'])
     report('协议已冻结，工程验收与首次数据采集待执行。')
     return config

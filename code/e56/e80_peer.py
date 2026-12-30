@@ -22,10 +22,37 @@ def digest(p):
 def pack(dest):
     """Only copy committed code, the test worlds, and the models used by the D actor."""
     dest=Path(dest).resolve()
-    dest.mkdir(exist_ok=False)
     rev=sp.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    # Older revisions still have all of these imports under code/e56.
+    peer_sources = (
+        'experiments/E059/e59_decision.py',
+        'experiments/E059/e59_holdout.py',
+        'experiments/E060/e60_motion.py',
+        'experiments/E062/e62_followup.py',
+        'experiments/E062/e62_students.py',
+        'experiments/E064/e64_coordination.py',
+        'experiments/E070/e70_selective.py',
+        'experiments/E071/e71_ranking.py',
+        'experiments/E072/e72_cost.py',
+        'experiments/E072/e72_parallel.py',
+        'experiments/E073/e73_phase.py',
+        'experiments/E074/e74_candidates.py',
+        'experiments/E074/e74b_value_campaign.py',
+        'experiments/E074/e74b_value_fit.py',
+        'experiments/E079/e79_batch.py',
+        'experiments/E079/e79_rl.py',
+    )
+    old_paths = ['code/e56/' + Path(p).name for p in peer_sources]
+    tracked = set(sp.check_output(
+        ['git','ls-tree','-r','--name-only',rev,'--',*peer_sources,*old_paths],cwd=ROOT,text=True
+    ).splitlines())
+    missing = [p for p, old in zip(peer_sources, old_paths) if p not in tracked and old not in tracked]
+    if missing:
+        raise FileNotFoundError(f"Missing E80 sources in {rev}: {missing}")
+    extra = [p for p in peer_sources if p in tracked]
+    dest.mkdir(exist_ok=False)
     with tempfile.TemporaryFile() as tmp:
-        sp.run(['git','archive',rev,'code'],cwd=ROOT,stdout=tmp,check=True)
+        sp.run(['git','archive',rev,'code',*extra],cwd=ROOT,stdout=tmp,check=True)
         tmp.seek(0)
         sp.run(['tar','xf','-','-C',str(dest)],stdin=tmp,check=True)
     frozen=ROOT/'current/L系列实验输出/l45_corner_turn_estimator_20261025/frozen_estimator'

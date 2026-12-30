@@ -63,7 +63,7 @@ def settings(args, role=1):
 
 
 def fingerprints():
-    paths = [Path(__file__),o.CODE/'solvers/aq_once.py',o.CODE/'L45_AQ_ONCE.md']
+    paths = [Path(__file__),repo_paths.CODE/'solvers/aq_once.py',repo_paths.source_file('L45_AQ_ONCE.md')]
     return dict(files={str(p):o.sha(p) for p in paths}, inherited=a.fingerprints())
 
 
@@ -121,7 +121,7 @@ def prepare(args):
         scope='All recoverable l45 banks and rollout manifests, archives, smoke and unused scenes; not all NTE pretraining states.'))
     lock_json(out/'experiment.json',record)
     lock_json(out/'signature.json',dict(sha256=o.json_hash(dict(record=record,scenarios=o.sha(out/'scenarios.json')))))
-    shutil.copyfile(o.CODE/'L45_AQ_ONCE.md',out/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_AQ_ONCE.md'),out/'PLAN.md')
     verify(args)
     return banks
 
@@ -643,8 +643,8 @@ def finish(args,banks):
         if o.model_fingerprint(dest)!=origin['model_hash']:
             raise ValueError('Export copy changed')
         exported[name]=dict(models=str(dest),model_hash=origin['model_hash'])
-    runtime_sources=[Path(__file__),o.CODE/'solvers/aq_once.py',o.CODE/'solvers/root_audit_puct.py',
-        o.CODE/'cpp/build_root_audit/build_manifest.json',*list((o.CODE/'cpp/build_root_audit').glob('*.so'))]
+    runtime_sources=[Path(__file__),repo_paths.CODE/'solvers/aq_once.py',repo_paths.CODE/'solvers/root_audit_puct.py',
+        repo_paths.CODE/'cpp/build_root_audit/build_manifest.json',*list((repo_paths.CODE/'cpp/build_root_audit').glob('*.so'))]
     runtime_fingerprints={}
     for origin in runtime_sources:
         dest=args.output/'recommended/runtime'/origin.name

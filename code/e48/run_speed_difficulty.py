@@ -83,7 +83,7 @@ def prepare():
     for path, digest in protected.items():
         if sha(path) != digest:
             raise RuntimeError('Historical protected artifact differs: '+path)
-    own = {str(ROOT/'code'/name):sha(ROOT/'code'/name)
+    own = {str(repo_paths.source_file(name)):sha(repo_paths.source_file(name))
            for name in ('speed_difficulty_adapter.py', 'run_speed_difficulty.py')}
     for path in own:
         dest = OUT/'source_snapshot'/Path(path).name

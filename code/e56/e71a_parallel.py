@@ -11,6 +11,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E071"))
+
 import e71_ranking as old
 from e59_search import read,save,paired
 

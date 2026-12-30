@@ -285,8 +285,9 @@ def train_job(out,phase,n,branch,seed,role='pursuer',round_index=0,**fields):
 def protocol(out,layout):
     from large_pursuit.protocol import method_protocol
     document=method_protocol()
-    document.update(source_plan=str(ROOT/'计划/大规模持续追击_5v5与16v16重训及强基线评测计划.md'),
-        plan_sha256=hashlib.sha256((ROOT/'计划/大规模持续追击_5v5与16v16重训及强基线评测计划.md').read_bytes()).hexdigest(),
+    plan = ROOT / 'docs/plans/大规模持续追击_5v5与16v16重训及强基线评测计划.md'
+    document.update(source_plan=str(plan),
+        plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest(),
         scales={'5v5':dict(size=40,horizon=160,obstacles=[24,32,40]),'16v16':dict(size=80,horizon=320,obstacles=[80,100,120])},
         seeds=[17,29,43],independent_evader_seeds=[61,73,89],
         task=dict(speed_per_axis=1,sensing=6,capture_strict_radius=1,line_of_sight=True,pursuers_persistent=True,multi_capture=True,
@@ -297,7 +298,15 @@ def protocol(out,layout):
         resources=layout,formal_budget='not frozen until repair, calibration and fresh pilot evidence pass',
         ood_scope='held-out obstacle density 40/120, seven existing layout families; no claim of unseen-family generalization')
     path=out/'protocol.draft.json'
-    if path.exists() and read(path)!=json.loads(json.dumps(document)):raise RuntimeError('Protocol changed inside a versioned run')
+    if path.exists():
+        recorded = read(path)
+        # Compare the previous plan location in memory, retaining every other
+        # field (including the content hash) and the original draft on disk.
+        if recorded.get('source_plan') == str(ROOT / '计划' / plan.name):
+            recorded['source_plan'] = str(plan)
+        if recorded != json.loads(json.dumps(document)):
+            raise RuntimeError('Protocol changed inside a versioned run')
+        return
     write(path,document)
 
 

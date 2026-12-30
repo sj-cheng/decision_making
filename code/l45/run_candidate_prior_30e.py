@@ -32,7 +32,7 @@ from solvers.frozen_d_search_interface import loader
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'current/L系列实验输出/l45_candidate_prior_30e_20261026'
 SEED = 92020261026
-PROTOCOL = ROOT/'文档/实验协议/L45_CANDIDATE_PRIOR_30E_20261026.md'
+PROTOCOL = repo_paths.source_file('L45_CANDIDATE_PRIOR_30E_20261026.md')
 pilot.OUT, pilot.BASE_SEED, pilot.EPOCHS = OUT, SEED, 30
 START = time.monotonic()
 
@@ -95,7 +95,7 @@ def configure():
     sources = dict(old_config['source_hashes'])
     for name in ('run_candidate_prior_30e.py', 'L45_CANDIDATE_PRIOR_30E_20261026.md',
                  'analyze_candidate_prior_30e.py', 'audit_search_value_validation_v2.py'):
-        path = ROOT/'code'/name
+        path = repo_paths.source_file(name)
         sources[str(path)] = sha(path)
     protected = dict(old_config['protected_hashes'])
     for folder in (old, ROOT/'current/L系列实验输出/l45_search_value_20261026'):
@@ -125,7 +125,9 @@ def configure():
     save(OUT/'experiment.json', config)
     for name in sources:
         path = Path(name)
-        target = OUT/'source_snapshot'/path.relative_to(ROOT/'code')
+        # The pilot and this run both register L45 scripts by their bare names.
+        key = path.name if path.parent == _CODE_DIR/'l45' else repo_paths.snapshot_name(path)
+        target = OUT/'source_snapshot'/key
         target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(path.read_bytes())
     (OUT/'PROTOCOL.md').write_bytes(PROTOCOL.read_bytes())
     emit(stage='registered', train_maps=24, validation_maps=6, test_maps=12, epochs=30, games=216)

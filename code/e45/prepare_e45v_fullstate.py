@@ -35,7 +35,7 @@ def bank():
     from e45b_scenarios import make_case
     known = set()
     for folder in ("e45b_role_free_joint_nte_20261027", "e45c_budget_scaling_20261028", "e45j_repaired_benchmark_20261031"):
-        for p in (ROOT / "current" / folder / "bank").rglob("*.json"):
+        for p in (ROOT / "current/E系列实验输出" / folder / "bank").rglob("*.json"):
             old = read(p)
             if isinstance(old, dict) and "map" in old: known.add(canonical(old["map"]))
     entries, attempts, seen_maps, seen_histories = [], [], set(), set()
@@ -82,7 +82,8 @@ def freeze():
                     "run_e45_team_pilot.py", "run_frozen_d_closed_loop.py", "solvers/e45_team_adapter.py",
                     "solvers/e45b_joint_nte.py", "solvers/frozen_d_search_interface.py",
                     "learning/e45g_ppo.py", "e45g_training_acceleration.py"]
-    files = [ROOT / "code" / n for n in names + task_sources]
+    source_names = names + task_sources
+    files = [repo_paths.source_file(n) for n in source_names]
     hashes = {str(p): sha(p) for p in files}
     source_manifest = read(UPSTREAM.parent / "source_manifest.json")
     for name, row in source_manifest["files"].items(): assert sha(UPSTREAM / name) == row["sha256"]
@@ -109,8 +110,8 @@ def freeze():
     if path.exists(): assert read(path) == experiment, "Frozen experiment differs"
     else:
         write(path, experiment)
-        for p in files:
-            dest = OUT / "source_snapshot" / p.relative_to(ROOT / "code")
+        for name, p in zip(source_names, files):
+            dest = OUT / "source_snapshot" / name
             dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(p.read_bytes())
     print(json.dumps({"frozen": True, "source_files": len(hashes), "groups": len(cfg["entries"]),
                       "actor_obs": OBS_DIM, "critic_obs": CENT_DIM}))

@@ -13,6 +13,9 @@ from e87_body_replay import load_run
 from e87_link import Experiment
 import e87_body_batch as batch
 from e87_body_batch import sim
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "experiments/E087/P00"))
+
 from e87_p0_report import paired,BOOTSTRAPS,BOOT_SEED
 
 DEV=OUT/'evaluation'

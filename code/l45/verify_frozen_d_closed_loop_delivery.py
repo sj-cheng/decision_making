@@ -37,8 +37,9 @@ def main():
     prior=json.loads((old/'DELIVERY_SHA256.json').read_text())
     # Top-level chronological summaries may now contain this later stage;
     # all prior experiment/data/frozen-code artifacts themselves must match.
-    prior_entries={p:h for p,h in prior['files'].items() if Path(p).is_relative_to(ROOT/'current') or Path(p).is_relative_to(ROOT/'code')
-        and Path(p).name!='L45_RESEARCH_DIRECTIONS_20261025.md'}
+    prior_entries={p:h for p,h in prior['files'].items() if Path(p).is_relative_to(ROOT/'current')
+        or ((Path(p).is_relative_to(ROOT/'code') or Path(p).is_relative_to(ROOT/'docs/protocols'))
+            and Path(p).name!='L45_RESEARCH_DIRECTIONS_20261025.md')}
     assert all(sha(p)==h for p,h in prior_entries.items())
     links=[]
     for target in re.findall(r'\]\(([^)]+)\)',(OUT/'REPORT.md').read_text()):
@@ -55,9 +56,9 @@ def main():
     save(OUT/'delivery_checks.json',status)
     files=[p for p in OUT.rglob('*') if p.is_file() and p.name!='DELIVERY_SHA256.json']
     files += [Path(p) for p in experiment['sources_and_inputs']]
-    files += [ROOT/'code'/name for name in ('analyze_frozen_d_closed_loop.py','report_frozen_d_closed_loop.py',
+    files += [repo_paths.source_file(name) for name in ('analyze_frozen_d_closed_loop.py','report_frozen_d_closed_loop.py',
         'verify_frozen_d_closed_loop_delivery.py','diagnose_frozen_d_geometry_failure.py','L45_RESEARCH_DIRECTIONS_20261025.md')]
-    files += [ROOT/'README.md',ROOT/'Git提交后实验完整汇总_20261025.md']
+    files += [ROOT/'README.md',ROOT/'docs/summaries/Git提交后实验完整汇总_20261025.md']
     files += [FROZEN/p for p in frozen['files']]
     manifest={str(p.resolve()):sha(p) for p in files}
     save(OUT/'DELIVERY_SHA256.json',dict(files=manifest,count=len(manifest)))

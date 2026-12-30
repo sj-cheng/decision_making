@@ -70,7 +70,7 @@ def config(smoke=False):
 
 def fingerprints():
     files = [Path(__file__),CODE/'solvers/local_pursuit.py',CODE/'tests/test_l45_local_pursuit.py',
-             CODE/'L45_LOCAL_PURSUIT.md',CODE/'local_observation.py',CODE/'problems/example8.py',
+             repo_paths.source_file('L45_LOCAL_PURSUIT.md'),CODE/'local_observation.py',CODE/'problems/example8.py',
              CODE/'solvers/c_puct.py',CODE/'solvers/root_audit_puct.py',Path(cpp.__file__),
              CODE/'cpp/build_root_audit/build_manifest.json']
     return {str(p):sha(p) for p in files}
@@ -151,7 +151,7 @@ def prepare(args,smoke=False):
     runtime = out/'runtime';runtime.mkdir(exist_ok=True)
     shutil.copyfile(Path(cpp.__file__),runtime/Path(cpp.__file__).name)
     shutil.copytree(CODE/'cpp/build_root_audit/source',runtime/'opponent_source',dirs_exist_ok=True)
-    for path in (Path(__file__),CODE/'solvers/local_pursuit.py',CODE/'L45_LOCAL_PURSUIT.md'):
+    for path in (Path(__file__),CODE/'solvers/local_pursuit.py',repo_paths.source_file('L45_LOCAL_PURSUIT.md')):
         shutil.copyfile(path,runtime/path.name)
     record = dict(config=c,implementation=fingerprints(),scenarios_sha256=sha(out/'scenarios.json'),
         engineering_sha256=sha(out/'engineering.json'),model_fingerprints={},

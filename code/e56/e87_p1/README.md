@@ -1,6 +1,6 @@
 # E87 P1 · 外部基线适配
 
-2026-12-28 已启动 B2-common、Pierson-local 和 DACOOP-A-local 的 200 起点配对迁移评测。见[本轮方案](../E87_FOLLOWUP.md)和[动作诊断](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/followup_v1/P1/diagnostics/report.md)。
+2026-12-28 已启动 B2-common、Pierson-local 和 DACOOP-A-local 的 200 起点配对迁移评测。见[本轮方案](../../../experiments/E087/P01/README.md)和[动作诊断](../../../current/E系列实验输出/e56_1000_cruise/e87/body_r030/followup_v1/P1/diagnostics/report.md)。
 
 ## 2026 年 12 月 29 日适配复核
 
@@ -9,8 +9,8 @@
 完成 320 局新增评测，连同原先 80 局搜索初筛，两种修正版各 200 个起点。全程同一套追捕决策，捕获状态只更新观测和候选目标。B2-common 双捕 118/200。Pierson 从 14 增至 28，DACOOP-A 从 12 变为 9。后者依然使用原作者的单一发布权重，没有在本场景训练。原环境的 3 追 1 仅用于核查实现。R-MAPPO、NTE、PSTO 尚未形成可比较成绩。
 
 - [扩样脚本](../e87_p1_expand.py) 复用原 40 个起点、冻结搜索修正和共用执行器，新增 160 个起点，单列扩样和合并结果。
-- [回放诊断](../e87_p1_verify_search.py) 核对 400 局修正版的本地请求。[原生核验](../e87_p1_verify.py) 独立比较几何计算、策略网络、动作转换与固定版本的作者代码。
-- [干预统计](../e87_p1_interventions.py)、[交互回放](../e87_p1_replay.py) 和[汇总](../e87_p1_digest.py) 读取已完成结果。初版与修正版都保留，同一组开发图的结果不足以证明 SOTA。
+- [回放诊断](../../../experiments/E087/P01/e87_p1_verify_search.py) 核对 400 局修正版的本地请求。[原生核验](../../../experiments/E087/P01/e87_p1_verify.py) 独立比较几何计算、策略网络、动作转换与固定版本的作者代码。
+- [干预统计](../../../experiments/E087/P01/e87_p1_interventions.py)、[交互回放](../../../experiments/E087/P01/e87_p1_replay.py) 和[汇总](../../../experiments/E087/P01/e87_p1_digest.py) 读取已完成结果。初版与修正版都保留，同一组开发图的结果不足以证明 SOTA。
 
 ## 统一评测口径
 

@@ -93,7 +93,7 @@ def prepare():
             case=make_case(family,i);folder=OUT/'bank';save(folder/(case['id']+'.json'),case)
             entries.append(dict(id=case['id'],family=family,path=str(folder/(case['id']+'.json'))))
     save(OUT/'bank/manifest.json',dict(entries=entries))
-    files=[ROOT/'code'/s for s in ('run_e45_team_pilot.py','solvers/e45_team_adapter.py','tests/test_e45_team_adapter.py','E45_TEAM_PROTOCOL_20261027.md')]
+    files=[repo_paths.source_file(s) for s in ('run_e45_team_pilot.py','solvers/e45_team_adapter.py','tests/test_e45_team_adapter.py','E45_TEAM_PROTOCOL_20261027.md')]
     e44=read(E44/'experiment.json');protected=e44['source_hashes']|e44['protected_hashes']|read(E44/'models_frozen.json')['files']
     config=dict(experiment='E45-A',scope='2v2 development integration/transfer pilot, not joint-NTE confirmation',
         cases=6,worlds=['AB','BA'],opponents=list(OPPONENTS),methods=list(METHODS),episodes=120,
@@ -107,7 +107,7 @@ def prepare():
         no_performance_gate=True,source_hashes={str(p):sha(p) for p in files},protected_hashes=protected,
         bank_hashes={str(p):sha(p) for p in (OUT/'bank').glob('*.json')})
     save(OUT/'experiment.json',config)
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45_TEAM_PROTOCOL_20261027.md').read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45_TEAM_PROTOCOL_20261027.md').read_bytes())
     for p in files:
         q=OUT/'source_snapshot'/p.name;q.parent.mkdir(exist_ok=True);q.write_bytes(p.read_bytes())
     emit(stage='registered',episodes=120)

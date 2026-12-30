@@ -104,7 +104,7 @@ def register(root,smoke=False):
         protected[str(path)]=j.sha(path)
     cfg['protected_hashes']=protected
     files=[Path(__file__).resolve(),ROOT/'code/e45/audit_e45r_smoke.py',
-        ROOT/'文档/实验协议/E45R_HASAC_CONTINUATION_PROTOCOL_20261102.md']
+        ROOT/'docs/protocols/E45R_HASAC_CONTINUATION_PROTOCOL_20261102.md']
     cfg['source_hashes']={str(path):j.sha(path) for path in files}
     j.save(root/'experiment.json',cfg)
     for path in files:

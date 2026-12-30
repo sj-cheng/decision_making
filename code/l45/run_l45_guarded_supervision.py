@@ -61,7 +61,9 @@ def settings(args, role=1):
 def history_files(args):
     """All recoverable l45/PPO banks and actual rollout specs, including archives."""
     paths = set()
-    for root in (ROOT / 'current').glob('l45*'):
+    current = ROOT / 'current'
+    series = current / 'L系列实验输出'
+    for root in (*current.glob('l45*'), *series.glob('l45*'), *(series / '启动归档').glob('l45*')):
         if not root.is_dir() or root.resolve() == args.output.resolve():
             continue
         paths.update(root.rglob('scenarios.json'))
@@ -1273,7 +1275,7 @@ def comparison_specs():
 
 
 def implementation_fingerprints():
-    return dict(runner=o.sha(__file__), guard=o.sha(Path(__file__).parent/'learning/kl_guard.py'),
+    return dict(runner=o.sha(__file__), guard=o.sha(_CODE_DIR/'learning/kl_guard.py'),
                 historical_parent=o.sha(parent.__file__), parent=o.sha(b.__file__),
                 value_off=o.sha(v.__file__), followup=o.sha(f.__file__),
                 previous=o.sha(previous.__file__), original=o.implementation_files())

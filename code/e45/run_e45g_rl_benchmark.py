@@ -176,7 +176,8 @@ def prepare(smoke=False, steps=2_000_000):
     protected = read(FROOT / 'experiment.json')['protected_hashes'].copy()
     for relative in ('run_e45f_generalization_benchmark.py', 'run_e45f_capacity_compat.py',
                      'solvers/e45f_support_refinement.py', 'solvers/e45f_geometry_capacity.py', 'e45c_belief_diagnostics.py'):
-        protected[str(ROOT / 'code' / relative)] = sha(ROOT / 'code' / relative)
+        source = repo_paths.source_file(relative)
+        protected[str(source)] = sha(source)
     train_manifest = read(CROOT / 'bank/manifest.json')
     train = [r for r in train_manifest['entries'] if r['split'] == 'train']
     validation = [r for r in train_manifest['entries'] if r['split'] == 'validation']
@@ -237,15 +238,15 @@ def prepare(smoke=False, steps=2_000_000):
         primary='per fresh suite SINGLE_PRIOR minus seven families x2opponents;14 simultaneous95 group-bootstrap10000',
         paired_unit='public history; worlds/training seeds are within-group repeats',
         evaluation_budget_ms=200., protected_hashes=protected,
-        source_hashes={str(ROOT/'code'/name):sha(ROOT/'code'/name) for name in SOURCES},
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},
         bank_hashes={str(p):sha(p) for p in (OUT/'bank').rglob('*.json')})
     config['architecture'] = dict(actor_parameters=sum(p.numel() for p in Actor().parameters()),
         critic_parameters={kind:sum(p.numel() for p in Critic(kind).parameters()) for kind in RL})
     save(OUT / 'experiment.json', config)
-    (OUT / 'PROTOCOL.md').write_bytes((ROOT / '文档/实验协议/E45G_RL_BENCHMARK_PROTOCOL_20261030.md').read_bytes())
+    (OUT / 'PROTOCOL.md').write_bytes((ROOT / 'docs/protocols/E45G_RL_BENCHMARK_PROTOCOL_20261030.md').read_bytes())
     for name in SOURCES:
         dest = OUT / 'source_snapshot' / name; dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes((ROOT/'code'/name).read_bytes())
+        dest.write_bytes(repo_paths.source_file(name).read_bytes())
     emit(OUT, 'registered', training_runs=6, steps_per_run=steps, fresh_test_tasks=len(entries)*64,
          training_maps=len(train), smoke=smoke)
     return config
@@ -785,10 +786,11 @@ def export_completion_audit(rows,extra):
 
 def update_ledger(decision):
     if read(OUT/'experiment.json')['smoke']:return
-    path=ROOT/'Git提交后实验完整汇总_20261025.md';text=path.read_text();anchor='<!-- E45G_STATUS -->'
+    path=ROOT/'docs/summaries/Git提交后实验完整汇总_20261025.md';text=path.read_text();anchor='<!-- E45G_STATUS -->'
+    report_path = os.path.relpath(OUT/'REPORT.md', path.parent)
     note=(anchor+'\n> **E45-G同条件RL benchmark：** '+decision['status']+'；MAPPO/IPPO各3训练种子，'
           +f'新独立评测{decision["fresh_tasks"]}局、原F追加{decision["supplement_tasks"]}局、无效{decision["invalid"]}局。'
-          +'完整数据见[本轮报告](current/E系列实验输出/e45g_rl_benchmark_20261030/REPORT.md)。\n<!-- /E45G_STATUS -->\n')
+          +f'完整数据见[本轮报告]({report_path})。\n<!-- /E45G_STATUS -->\n')
     import re
     if anchor in text:text=re.sub(r'<!-- E45G_STATUS -->.*?<!-- /E45G_STATUS -->\n',lambda _:note,text,flags=re.S)
     else:text=text.replace('\n\n','\n\n'+note+'\n',1)

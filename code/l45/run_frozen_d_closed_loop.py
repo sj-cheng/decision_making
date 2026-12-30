@@ -85,7 +85,7 @@ def freeze():
     names=('run_frozen_d_closed_loop.py','L45_CLOSED_LOOP_D_20261026.md','tests/test_frozen_d_closed_loop.py',
         'solvers/frozen_d_search_interface.py','solvers/root_audit_puct.py','solvers/c_puct.py','problems/example8.py',
         'corner_estimator_scenarios.py','estimator_audit_geometry.py','verify_l45_occlusion_scenarios.py','audit_frozen_d_search_interface.py')
-    paths=[ROOT/'code'/name for name in names]+[Path(cpp.__file__),FROZEN/'manifest.json']
+    paths=[repo_paths.source_file(name) for name in names]+[Path(cpp.__file__),FROZEN/'manifest.json']
     for base,entries in ((OLD,development_entries()),(OUT/'bank',json.loads((OUT/'bank/manifest.json').read_text())['entries'])):
         paths.append(base/'manifest.json')
         for entry in entries:paths.extend(base/entry[k] for k in ('public','environment'))

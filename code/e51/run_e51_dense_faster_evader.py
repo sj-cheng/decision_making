@@ -62,7 +62,7 @@ def prepare():
             initial_state='unchanged E48 ordinary visible starts; no synthetic withdrawal history',
             horizon=80,sensor_radius=6.,retirement='matched pursuer and evader',capture_radius=1.),
         historical_examples=2,protected=source['protected'],
-        source_hashes={str(ROOT/'code'/n):previous.sha(ROOT/'code'/n) for n in
+        source_hashes={str(repo_paths.source_file(n)):previous.sha(repo_paths.source_file(n)) for n in
             ('run_e51_dense_faster_evader.py','e51_git_policy_worker.py','run_e48_dense_obstacles.py','run_e50_own_pursuers.py')},
         inherited_model_note='Frozen pursuer networks, belief and planning kernels unchanged; their original evader motion assumptions remain. No retraining.',
         scope='Four preselected starts, one fixed model seed; trajectory display, not a new confirmation study',

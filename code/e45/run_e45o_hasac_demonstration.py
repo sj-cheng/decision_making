@@ -65,7 +65,7 @@ def register(root,smoke=False):
     protected=dict(parent['protected_hashes']);protected.update(parent['source_hashes'])
     cfg['protected_hashes']=protected
     files=[Path(__file__).resolve(),ROOT/'code/learning/e45o_demonstration_replay.py',
-           ROOT/'code/tests/test_e45o_demonstration_replay.py',ROOT/'文档/实验协议/E45O_HASAC_DEMONSTRATION_PROTOCOL_20261101.md',
+           ROOT/'code/tests/test_e45o_demonstration_replay.py',ROOT/'docs/protocols/E45O_HASAC_DEMONSTRATION_PROTOCOL_20261101.md',
            ROOT/'code/e45/audit_e45o_demonstration_smoke.py']
     cfg['source_hashes']={str(p):j.sha(p) for p in files}
     cfg['bank_hashes']={e['path']:j.sha(e['path']) for e in cfg['entries']}
@@ -73,7 +73,7 @@ def register(root,smoke=False):
     j.save(root/'experiment.json',cfg)
     import shutil
     for p in files:
-        dst=root/'source_snapshot'/p.relative_to(ROOT/'code');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+        dst=root/'source_snapshot'/repo_paths.snapshot_name(p);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
     return verify(root)
 
 

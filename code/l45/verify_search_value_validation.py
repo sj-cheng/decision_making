@@ -28,8 +28,12 @@ def verify(output):
     config=json.loads((output/'experiment.json').read_text())
     check('all_algorithm_input_and_protected_hashes_unchanged',all(sha(p)==h for section in ('source_hashes','protected_sources','prior_results') for p,h in config[section].items()))
     for p,h in config['source_hashes'].items():
-        relative=Path(p).relative_to(ROOT/'code') if Path(p).is_relative_to(ROOT/'code') else None
-        if relative is not None and (output/'source_snapshot'/relative).exists():
+        path=Path(p)
+        if not (path.is_relative_to(_CODE_DIR) or path.parent == repo_paths.PROTOCOLS):
+            continue
+        # Match the keys in run_search_value_validation.freeze(), including bare L45 scripts.
+        relative=path.name if path.parent == _CODE_DIR/'l45' else repo_paths.snapshot_name(path)
+        if (output/'source_snapshot'/relative).exists():
             check('snapshot:'+str(relative),sha(output/'source_snapshot'/relative)==h)
     bank=json.loads((output/'bank_frozen.json').read_text())
     check('unseen_bank_still_exact',all(sha(p)==h for p,h in bank['files'].items()))

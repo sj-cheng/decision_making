@@ -51,7 +51,7 @@ from learning.e46_geometry_teacher import (
 ROOT = Path(__file__).resolve().parents[2]
 OLD = ROOT/'current/E系列实验输出/e46_geometry_teacher_20261105'
 DEFAULT = ROOT/'current/L系列实验输出/l5_followup_20261107'
-PLAN = ROOT/'总结文档/L5同池归因与执行验证实验计划_20261107.md'
+PLAN = DEFAULT / 'docs/L5同池归因与执行验证实验计划_20261107.md'
 SEEDS = (17, 29, 43)
 OPPONENTS = ('fixed_D_kernel', 'rootpuct')
 BASE = 1470520261107
@@ -181,7 +181,8 @@ def prepare(out, smoke=False):
         assert sha(info['path']) == info['sha256']
     names = ('run_l5_followup.py', 'learning/l5_followup.py', 'l5_delay_evaluation.py', 'tests/test_l5_followup.py',
              'tests/fixtures/l5_retirement_regression_20261107.json')
-    source = {str(ROOT/'code'/name):sha(ROOT/'code'/name) for name in names}
+    sources = {name: repo_paths.source_file(name) for name in names}
+    source = {str(path): sha(path) for path in sources.values()}
     dev = [e for e in old['entries'] if e['split'] == 'development']
     if smoke:
         dev = [next(e for e in dev if e['suite'] == suite) for suite in ('ID', 'OOD')]
@@ -197,8 +198,8 @@ def prepare(out, smoke=False):
                nominal_wall_ms=200, training_authorized=False,
                semantic_version='public-node-keyed-pools-v1; original nominal deadlines',
                gpu_preference=[3, 2, 1], gpu_forbidden=[0])
-    for original in source:
-        target = out/'source_snapshot'/Path(original).relative_to(ROOT/'code')
+    for name, original in sources.items():
+        target = out/'source_snapshot'/name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(Path(original).read_bytes())
     write(cfg_path, cfg)
@@ -355,9 +356,7 @@ def reference_job(task, cfg):
 def bank_job(task, cfg):
     from e45f_scenarios import ID_FAMILIES, OOD_FAMILIES, new_id_case, shifted_case, geometry_key
     out = Path(OUT); known = set(); scanned = 0
-    for bank in sorted((ROOT/'current').glob('*/bank')):
-        if bank.parent == out:
-            continue
+    for bank in sorted(repo_paths.history_banks(ROOT/'current', out)):
         for path in bank.rglob('*.json'):
             try:
                 item = read(path)

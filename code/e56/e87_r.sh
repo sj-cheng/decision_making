@@ -17,4 +17,14 @@ if [[ $name == fit* ]];then
  export CUDA_VISIBLE_DEVICES=$1; shift
  if [[ $env == decision-making ]];then export PYTHONPATH=$HOME/miniconda3/envs/$env/lib/decision-making-cu128; fi
 fi
+if [[ ${1:-} == experiments/*.py && -f "../../$1" ]]; then
+    set -- "../../$1" "${@:2}"
+fi
+if [[ ${1:-} =~ ^e87_[[:alnum:]_]+\.py$ && -f "../../experiments/E087/rebuild/$1" ]]; then
+    set -- "../../experiments/E087/rebuild/$1" "${@:2}"
+fi
+if [[ ${1:-} == */e87_r_demonstrations.py && -f "$1" ]]; then
+    set -- "$(realpath -- "$1")" "${@:2}"
+    cd -- "$out"
+fi
 exec nice -n 8 python -u "$@"

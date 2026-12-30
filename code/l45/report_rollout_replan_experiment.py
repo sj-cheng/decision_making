@@ -1,4 +1,5 @@
 """Render the single rollout-mechanism experiment without tuning actors."""
+import os
 import sys
 from pathlib import Path
 _CODE_DIR = Path(__file__).resolve().parents[1]
@@ -17,6 +18,7 @@ def num(v):return 'N/A' if v is None else f'{v:.2f}'
 
 
 def main():
+    protocols = os.path.relpath(repo_paths.PROTOCOLS, OUT)
     stats={s:json.loads((OUT/s/'statistics.json').read_text()) for s in ('development','confirmation')}
     audits={s:json.loads((OUT/s/'postrun_audit.json').read_text()) for s in stats}
     results={s:json.loads((OUT/s/'results.json').read_text()) for s in stats}
@@ -127,7 +129,7 @@ def main():
         f'- 停止此修改方向：{decision["stop_modification_direction"]}。不继续自动增加深度、奖励、价值网络、PPO或其他模块。',
         '- D与原始G/T/T+Geo及历史数据保持冻结，强G基线保留；无神经网络训练、无教师生成、无部署修改。','',
         '## 数据与源码','',
-        '- [结果前方案](../../../文档/实验协议/L45_ROLLOUT_REPLAN_20261026.md)、[冻结源码和配置](experiment.json)、[新确认银行](bank_frozen.json)、[几何验收](bank_acceptance.json)。',
+        f'- [结果前方案]({protocols}/L45_ROLLOUT_REPLAN_20261026.md)、[冻结源码和配置](experiment.json)、[新确认银行](bank_frozen.json)、[几何验收](bank_acceptance.json)。',
         '- [工程门槛](preflight.json)、[开发120局](development/results.json)、[开发统计](development/statistics.json)、[确认240局](confirmation/results.json)、[确认统计](confirmation/statistics.json)。',
         '- [开发逐帧复核](development/postrun_audit.json)、[确认逐帧复核](confirmation/postrun_audit.json)、[最终决定](decision.json)、[失败清单](failure_cases.json)。',
         '- [独立研究solver](../../../code/solvers/rollout_replan.py)、[共用实验执行器](../../../code/l45/run_rollout_replan_experiment.py)。','']
@@ -142,7 +144,7 @@ def main():
             '198个地图/位置检查的候选数组及动作逐字节相同，固定64完成模拟的动作、RNG、根访问/回报及轨迹精确一致；这是一项执行复用，不是另一种控制策略。',
             '同一策略在真实200ms中可完成更多模拟，因此计算速度会影响实践结果。本目录重做了全部工程、120局开发和240局确认，没有把初版部分数据混入统计。',
             '新确认银行在初版前已经冻结，执行复用前没有运行任何确认对局，故沿用该银行而不重新选例。',
-            '见[精确执行登记](../../../文档/实验协议/L45_ROLLOUT_REPLAN_EXACT_EXECUTION_20261026.md)、[执行源码散列](execution_revision.json)、[初版记录](../l45_rollout_replan_20261026/REPORT.md)。','']
+            f'见[精确执行登记]({protocols}/L45_ROLLOUT_REPLAN_EXACT_EXECUTION_20261026.md)、[执行源码散列](execution_revision.json)、[初版记录](../l45_rollout_replan_20261026/REPORT.md)。','']
         offset=lines.index('## 先完成工程验收')
         lines=lines[:offset]+insertion+lines[offset:]
         lines=[line.replace('冻结前草稿配置保留在before_test_stub_correction_experiment.json。','冻结前草稿配置保留在初版目录的before_test_stub_correction_experiment.json。') for line in lines]

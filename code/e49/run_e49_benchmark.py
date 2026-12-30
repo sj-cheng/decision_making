@@ -82,7 +82,7 @@ def revision():
     names = ['run_e49_benchmark.py', 'e49_rules.py', 'e49_controllers.py',
              'e49_learning.py', 'e49_bank.py', 'e49_audit.py', 'e49_report.py',
              'e49_adaptation.py', 'e49_engineering.py']
-    return {name: sha(ROOT/'code'/name) for name in names if (ROOT/'code'/name).exists()}
+    return {name: sha(ROOT/'code/e49'/name) for name in names}
 
 
 def event(out, stage, **values):
@@ -349,7 +349,7 @@ def freeze_sources(out,specs):
     target=out/'source_snapshot'
     for name in sources:
         p=target/name;p.parent.mkdir(parents=True,exist_ok=True)
-        p.write_bytes((ROOT/'code'/name).read_bytes())
+        p.write_bytes((ROOT/'code/e49'/name).read_bytes())
     # Include private native rules and binary identity in the frozen runtime.
     native={str(p):sha(p) for p in (out/'cpp/source').rglob('*') if p.is_file()}
     native.update({str(p):sha(p) for p in (out/'cpp/build').glob('bindings_e49*.so')})

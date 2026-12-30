@@ -107,7 +107,9 @@ def main(wait):
         'A与C执行接口一致；Single PRIOR树内合法提议与A的一次提议安全映射存在差异，Single PRIOR−A不单独隔离树搜索机制。',
         '集中式团队PPO应准确标注；AG/IG/RouteAPF等强参考不因不在本轮六项中而从论文消失。',
         'X/Y/Z创新候选另属开发诊断，未升级为新主方法，不与W冻结评测混合或当作独立强算法数量。']
-    (ROOT/'六项实验目的与结果审查_20261105.md').write_text('\n'.join(lines)+'\n')
+    report_path=ROOT/'docs/research/六项实验目的与结果审查_20261105.md'
+    report_path.parent.mkdir(parents=True,exist_ok=True)
+    report_path.write_text('\n'.join(lines)+'\n')
     print('Audit written; final complete:',final is not None)
 
 

@@ -8,6 +8,10 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+
+_REPO = Path(__file__).resolve().parents[2]
+sys.path[1:1] = [str(_REPO / folder) for folder in ("experiments/E060", "experiments/E074")]
+
 import e74_candidates as last
 import network_geometry_experiment as legacy
 from network_search_positions import Setup

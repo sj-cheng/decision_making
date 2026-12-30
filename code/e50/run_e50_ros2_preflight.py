@@ -10,7 +10,7 @@ import argparse, json
 from pathlib import Path
 
 def run(output):
-    root = Path(__file__).parent / 'ros2' / 'e50_runtime_bridge'
+    root = _CODE_DIR / 'ros2' / 'e50_runtime_bridge'
     node = (root / 'e50_runtime_bridge' / 'node.py').read_text()
     package = (root / 'package.xml').read_text()
     setup = (root / 'setup.py').read_text()

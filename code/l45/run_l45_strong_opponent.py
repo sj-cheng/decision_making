@@ -83,7 +83,9 @@ def comparison_specs():
 def history_files(args):
     """All recoverable l45/PPO banks and actual rollout specs, including archives."""
     paths = set()
-    for root in (ROOT / 'current').glob('l45*'):
+    current = ROOT / 'current'
+    series = current / 'L系列实验输出'
+    for root in (*current.glob('l45*'), *series.glob('l45*'), *(series / '启动归档').glob('l45*')):
         if not root.is_dir() or root.resolve() == args.output.resolve():
             continue
         paths.update(root.rglob('scenarios.json'))

@@ -17,7 +17,7 @@ from torch.distributions import Normal, kl_divergence
 
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE))
-import train_l45_ppo as study
+from l45 import train_l45_ppo as study
 from problems.problem import get_problem
 
 
@@ -100,10 +100,14 @@ class L45PPOTests(unittest.TestCase):
             torch.testing.assert_close(dist.stddev, torch.exp(.5 * original_logvar[0].clamp(-8., 2.)), rtol=0, atol=0)
             torch.manual_seed(410 + robot)
             expected = actor.eval(p, state, robot, stochastic=True).reshape(-1)
+            expected_rng = torch.get_rng_state()
             torch.manual_seed(410 + robot)
             sampled = dist.sample().numpy()
+            self.assertTrue(torch.equal(torch.get_rng_state(), expected_rng))
             sampled = np.clip(sampled, limits[:, 0].numpy(), limits[:, 1].numpy())
-            np.testing.assert_array_equal(sampled, expected)
+            # The actor uses sqrt(exp(logvar)), while PPO uses exp(logvar / 2).
+            # A one-ULP difference in float32 std can become two in the sample.
+            np.testing.assert_array_max_ulp(sampled, expected, maxulp=2)
 
     def test_export_roundtrip_preserves_original_cpp_search_and_frozen_files(self):
         with tempfile.TemporaryDirectory(prefix='l45_export_test_') as temporary:
@@ -138,7 +142,7 @@ class L45PPOTests(unittest.TestCase):
         np.testing.assert_array_equal(restored.step(state, action, restored.dt), original.step(expected, action, original.dt))
         self.assertFalse(restored.swept_collision)
         self.assertFalse(restored.use_minco_dynamics)
-		self.assertEqual(len(restored.obstacles), 17)
+        self.assertEqual(len(restored.obstacles), 17)
         tampered = copy.deepcopy(spec)
         tampered['pursuer_speed'] += .1
         with self.assertRaisesRegex(ValueError, 'Scenario fingerprint'):
@@ -323,14 +327,11 @@ class L45PPOTests(unittest.TestCase):
                 study.verify_experiment(args, temporary)
 
     def test_interrupted_subprocess_smoke_resumes_bitwise_identically(self):
-        python = Path('/home/sjc/miniconda3/envs/dm_env_py311/bin/python')
-        if not python.exists():
-            python = Path(sys.executable)
         with tempfile.TemporaryDirectory(prefix='l45_resume_test_') as temporary:
             continuous = Path(temporary) / 'continuous'
             resumed = Path(temporary) / 'resumed'
             def execute(output, max_updates=0):
-                command = [str(python), str(CODE / 'train_l45_ppo.py'), '--smoke', '--stage', 'train',
+                command = [sys.executable, study.__file__, '--smoke', '--stage', 'train',
                            '--output', str(output), '--workers', '1', '--max-updates', str(max_updates)]
                 result = subprocess.run(command, cwd=CODE, text=True, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, timeout=180)

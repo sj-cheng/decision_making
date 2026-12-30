@@ -35,7 +35,7 @@ def sources():
         'solvers/local_pursuit.py','solvers/history_recovery.py','solvers/estimator_particle_reference.py',
         'run_multimodal_estimator_validation.py','estimator_audit_geometry.py','corner_estimator_scenarios.py',
         'prepare_corner_estimator_bank.py','tests/test_corner_estimator.py','L45_CORNER_TURN_ESTIMATION.md']
-    return {str(ROOT/'code'/n):sha(ROOT/'code'/n) for n in names}
+    return {str(src): sha(src) for src in map(repo_paths.source_file, names)}
 
 
 def freeze(output):

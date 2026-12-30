@@ -235,7 +235,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,default=OUT);args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True);audit=Audit(args.output);torch.set_num_threads(1)
     started=time.time();cfg=n.verify(n.OUT)
-    for path in [Path(__file__),n.OUT/'experiment.json',ROOT/'文档/实验协议/E45S_N29_COLLAPSE_AUDIT_PROTOCOL_20261102.md']:
+    for path in [Path(__file__),n.OUT/'experiment.json',ROOT/'docs/protocols/E45S_N29_COLLAPSE_AUDIT_PROTOCOL_20261102.md']:
         audit.protect(path)
     for section in ('source_hashes','protected_hashes','upstream_hashes','bank_hashes'):
         for path,value in cfg[section].items():audit.protect(path,value)

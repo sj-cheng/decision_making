@@ -92,7 +92,7 @@ def prepare():
         continuation_rule='seed-averaged PUCT-L cost <= both G and PUCT-G minus 1 step, no observed capture drop vs either, all 3 seed cost differences negative vs both, zero engineering failures',
         bootstrap=dict(draws=10000, seed=BASE_SEED+1, unit='public history; retain worlds and model seeds',
             primary_pairs=['PUCT-L vs G', 'PUCT-L vs PUCT-G'], correction='max absolute centered simultaneous radius for both cost comparisons'),
-        source_hashes={str(ROOT/'code'/p): sha(ROOT/'code'/p) for p in names},
+        source_hashes={str(src): sha(src) for src in map(repo_paths.source_file, names)},
         protected_hashes=protected,
         bank_hashes={str(p): sha(p) for p in (OUT/'bank').rglob('*.json')},
         frozen_D_changed=False, value_network=False, ppo=False, deployment_changed=False)
@@ -100,7 +100,7 @@ def prepare():
     for name in names:
         p = OUT/'source_snapshot'/name
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes((ROOT/'code'/name).read_bytes())
+        p.write_bytes(repo_paths.source_file(name).read_bytes())
     print(json.dumps(dict(stage='registered', train_groups=24, validation_groups=6, test_groups=6, games=108)), flush=True)
 
 

@@ -144,14 +144,14 @@ def prepare():
     c=dict(experiment='E45-C',smoke=SMOKE,base_seed=BASE_SEED,seeds=list(SEEDS),doses=list(DOSES),train_cases=counts(),validation_cases=3 if SMOKE else 12,test_cases=3 if SMOKE else 36,
         rounds=rounds(),epochs_per_round=2 if SMOKE else 30,max_states_per_episode=2 if SMOKE else 32,
         search_budget_ms=list(BUDGETS),methods=list(methods()),search_methods=list(search_methods()),train_decision_ms=400,online_decision_ms=200,
-        source_hashes={str(ROOT/'code'/s):sha(ROOT/'code'/s) for s in SOURCES},protected_hashes=protected,
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},protected_hashes=protected,
         bank_hashes={str(p):sha(p) for p in (OUT/'bank').rglob('*.json')},performance_gate=False,wall_cap_seconds=WALL_CAP,
         dose_scope='new maps/episodes/replay and optimizer updates at fixed epochs; not pure data scaling at fixed updates',
         architecture={k:sum(p.numel() for p in Network(k).parameters()) for k in KINDS})
     save(OUT/'experiment.json',c)
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45C_BUDGET_PROTOCOL_20261028.md').read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45C_BUDGET_PROTOCOL_20261028.md').read_bytes())
     for relative in SOURCES:
-        path=OUT/'source_snapshot'/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes((ROOT/'code'/relative).read_bytes())
+        path=OUT/'source_snapshot'/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(repo_paths.source_file(relative).read_bytes())
     for dose in DOSES:
         folder=level(dose);folder.mkdir(parents=True,exist_ok=True)
         save(folder/'experiment.json',dict(experiment='E45-C/'+dose,rounds=rounds(),epochs_per_round=c['epochs_per_round'],max_states_per_episode=c['max_states_per_episode'],

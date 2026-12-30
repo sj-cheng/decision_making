@@ -28,7 +28,7 @@ from solvers.amplitude_match import AmplitudeMatchPUCT,cpp
 
 torch.set_num_threads(1)
 o,old=prior.o,prior.old
-ROOT,CODE=o.ROOT,o.CODE
+ROOT,CODE=o.ROOT,repo_paths.CODE
 SOURCE=prior.DEFAULT_OUTPUT
 DEFAULT_OUTPUT=ROOT/'current/L系列实验输出/l45_amplitude_match_20261024'
 UIDS=('S','M','F')
@@ -58,8 +58,8 @@ def config():
         cluster_unit='physical_scene; average_both_streams_before_bootstrap',recommended='old0:novalue')
 
 def fingerprints():
-    files=[Path(__file__),CODE/'build_amplitude_match.py',CODE/'solvers/amplitude_match.py',
-        CODE/'L45_AMPLITUDE_MATCH.md',CODE/'cpp/build_amplitude_match/build_manifest.json',Path(cpp.__file__)]
+    files=[Path(__file__),repo_paths.source_file('build_amplitude_match.py'),CODE/'solvers/amplitude_match.py',
+        repo_paths.source_file('L45_AMPLITUDE_MATCH.md'),CODE/'cpp/build_amplitude_match/build_manifest.json',Path(cpp.__file__)]
     return dict(files={str(p):o.sha(p) for p in files},parent=prior.fingerprints())
 
 def registry(args):
@@ -123,7 +123,7 @@ def prepare(args):
         historical_F_verified=198,historical_S_verified=198,all_396_snapshot_and_rng_restores_exact=True,
         weights_exact=True,remaining_time_preserved=True))
     lock_json(out/'experiment.json',dict(config=config(),implementation=fingerprints(),models=registry(args),sources=sources))
-    shutil.copyfile(CODE/'L45_AMPLITUDE_MATCH.md',out/'PLAN.md')
+    shutil.copyfile(repo_paths.source_file('L45_AMPLITUDE_MATCH.md'),out/'PLAN.md')
     runtime=out/'runtime';runtime.mkdir(exist_ok=True)
     shutil.copyfile(Path(cpp.__file__),runtime/Path(cpp.__file__).name)
     shutil.copyfile(CODE/'cpp/build_amplitude_match/build_manifest.json',runtime/'build_manifest.json')

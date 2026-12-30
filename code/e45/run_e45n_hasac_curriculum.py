@@ -52,7 +52,7 @@ def register(root,smoke=False):
     entries=source['entries'][:1] if smoke else source['entries']
     phases=[p|dict(steps=1 if smoke else p['steps']) for p in PHASES]
     files=[Path(__file__).resolve(),ROOT/'code/tests/test_e45n_hasac_curriculum.py',
-           ROOT/'文档/实验协议/E45N_HASAC_CURRICULUM_PROTOCOL_20261101.md']
+           ROOT/'docs/protocols/E45N_HASAC_CURRICULUM_PROTOCOL_20261101.md']
     cfg={k:v for k,v in source.items() if k not in ('source_hashes','protected_hashes','bank_hashes')}
     protected=dict(source['source_hashes']);protected.update(source['protected_hashes'])
     bank={phase_entry(e,p)['path']:j.sha(phase_entry(e,p)['path']) for e in entries for p in phases}

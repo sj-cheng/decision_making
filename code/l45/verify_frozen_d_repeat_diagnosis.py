@@ -19,8 +19,12 @@ def main():
     assert sha(SOURCE/'confirmation/results.json')==config['baseline_results_sha256']
     manifest=json.loads((SOURCE/'DELIVERY_SHA256.json').read_text())
     # Chronological user-facing summaries now include the later experiment.
-    historic={p:h for p,h in manifest['files'].items() if p not in [str(ROOT/'README.md'),
-        str(ROOT/'文档/实验协议/L45_RESEARCH_DIRECTIONS_20261025.md'),str(ROOT/'Git提交后实验完整汇总_20261025.md')]}
+    # Keep aliases used as absolute keys in historical delivery manifests.
+    exclude={str(ROOT/'README.md'), str(repo_paths.source_file('L45_RESEARCH_DIRECTIONS_20261025.md')),
+             str(ROOT/'docs/summaries/Git提交后实验完整汇总_20261025.md'),
+             str(ROOT/'文档/实验协议/L45_RESEARCH_DIRECTIONS_20261025.md'),
+             str(ROOT/'Git提交后实验完整汇总_20261025.md')}
+    historic={p:h for p,h in manifest['files'].items() if p not in exclude}
     assert all(sha(p)==h for p,h in historic.items())
     repeats=json.loads((OUT/'repeat_results.json').read_text())
     contrasts=json.loads((OUT/'repeat_comparisons.json').read_text())
@@ -46,7 +50,11 @@ def main():
             links.append(target)
     archive={}
     for name,h in config['sources'].items():
-        p=Path(name);dest=OUT/'source_snapshot'/p.relative_to(ROOT);dest.parent.mkdir(parents=True,exist_ok=True)
+        p=Path(name)
+        # Preserve the original protocol entry in this run's snapshot.
+        key=Path('文档/实验协议')/p.name if p.parent == repo_paths.PROTOCOLS else p.relative_to(ROOT)
+        dest=OUT/'source_snapshot'/key
+        dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(p,dest);assert sha(dest)==h
         archive[name]=dict(snapshot=str(dest),sha256=h)
     save(OUT/'source_snapshot.json',archive)
@@ -56,7 +64,7 @@ def main():
         report_links=len(links),no_new_independent_confirmation_claimed=True)
     save(OUT/'delivery_checks.json',result)
     files=[p for p in OUT.rglob('*') if p.is_file() and p.name!='DELIVERY_SHA256.json']
-    files += [ROOT/'code'/name for name in ('report_frozen_d_repeat_diagnosis.py','verify_frozen_d_repeat_diagnosis.py',
+    files += [repo_paths.source_file(name) for name in ('report_frozen_d_repeat_diagnosis.py','verify_frozen_d_repeat_diagnosis.py',
         'tests/test_frozen_d_repeat_diagnosis.py')]
     files += [Path(p) for p in config['sources']]
     hashed={str(p.resolve()):sha(p) for p in files}

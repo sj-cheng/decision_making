@@ -73,13 +73,13 @@ def register(root,smoke=False):
     amendment=j.read(p.OUT/'precision_amendment.json');protected.update(amendment['source_hashes'])
     cfg['protected_hashes']=protected
     files=[Path(__file__).resolve(),ROOT/'code/learning/e45q_corrective_imitation.py',
-        ROOT/'code/tests/test_e45q_corrective_imitation.py',ROOT/'文档/实验协议/E45Q_CORRECTIVE_HASAC_PROTOCOL_20261101.md',ROOT/'code/e45/audit_e45q_smoke.py']
+        ROOT/'code/tests/test_e45q_corrective_imitation.py',ROOT/'docs/protocols/E45Q_CORRECTIVE_HASAC_PROTOCOL_20261101.md',ROOT/'code/e45/audit_e45q_smoke.py']
     cfg['source_hashes']={str(name):j.sha(name) for name in files}
     cfg['bank_hashes']={e['path']:j.sha(e['path']) for e in cfg['entries']}
     cfg['parent_P_experiment_sha256']=j.sha(p.OUT/'experiment.json')
     j.save(root/'experiment.json',cfg)
     for name in files:
-        dst=root/'source_snapshot'/name.relative_to(ROOT/'code');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(name,dst)
+        dst=root/'source_snapshot'/repo_paths.snapshot_name(name);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(name,dst)
     return verify(root)
 
 

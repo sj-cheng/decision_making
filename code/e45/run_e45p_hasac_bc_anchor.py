@@ -60,7 +60,7 @@ def register(root,smoke=False):
     protected=dict(parent['protected_hashes']);protected.update(parent['source_hashes'])
     cfg['protected_hashes']=protected
     files=[Path(__file__).resolve(),ROOT/'code/learning/e45p_actor_supervision.py',
-        ROOT/'code/tests/test_e45p_actor_supervision.py',ROOT/'文档/实验协议/E45P_HASAC_BC_ANCHOR_PROTOCOL_20261101.md',
+        ROOT/'code/tests/test_e45p_actor_supervision.py',ROOT/'docs/protocols/E45P_HASAC_BC_ANCHOR_PROTOCOL_20261101.md',
         ROOT/'code/e45/audit_e45p_smoke.py']
     cfg['source_hashes']={str(p):j.sha(p) for p in files}
     cfg['bank_hashes']={e['path']:j.sha(e['path']) for e in cfg['entries']}
@@ -68,7 +68,7 @@ def register(root,smoke=False):
     cfg['teacher_manifest_sha256']=j.sha(cfg['teacher_manifest'])
     j.save(root/'experiment.json',cfg)
     for p in files:
-        dst=root/'source_snapshot'/p.relative_to(ROOT/'code');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+        dst=root/'source_snapshot'/repo_paths.snapshot_name(p);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
     return verify(root)
 
 

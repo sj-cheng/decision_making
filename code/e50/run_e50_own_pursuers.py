@@ -42,7 +42,7 @@ def prepare():
         historical='d47d188 original1000 simulations, depth100, beta_policy.9/value0, full-state reference; not equal-information/time comparison',
         zero_angle_filtering=True,interpolation=False,smoothing=False,
         scope='Exploratory extension on already-viewed E49 maps, no new independent confirmation',
-        source_hashes={str(ROOT/'code'/name):previous.sha(ROOT/'code'/name) for name in ['run_e50_own_pursuers.py','e50_git_policy_worker.py','run_e49_hard_initials.py','solvers/e49_geometric_evader.py','run_e48_dense_obstacles.py']},
+        source_hashes={str(repo_paths.source_file(name)):previous.sha(repo_paths.source_file(name)) for name in ['run_e50_own_pursuers.py','e50_git_policy_worker.py','run_e49_hard_initials.py','solvers/e49_geometric_evader.py','run_e48_dense_obstacles.py']},
         protected=source['protected'])
     previous.write(path,cfg);(OUT/'docs').mkdir(exist_ok=True)
     (OUT/'docs/PLAN.md').write_text('''# E50：原有连续追捕方法单独展示\n\n按用户要求，保留E49有限前瞻八方向逃跑基线和困难初态。主展示为L5搜索、旧Single PRIOR搜索和L5直控，几何搜索单列参考，AG不再混在“自己的学习方法”主图。追捕动作、运动约束、网络和训练均不更改，不过滤角度，不插值/平滑成假轨迹。\n\nE49已有L5搜索/直控及几何搜索数据明确引用，不重复计作新样本。补跑旧Single PRIOR三种子、12初态、16模拟/200ms两个条件共72局；在E49原32路校准容量内使用独立物理核，保留20个逻辑CPU。另按预选地图00的AB/BA两个初态运行d47d188历史方法1000模拟参考，用隔离旧源码/库进程接入同一对手；全状态根与不同预算单独说明，原权重为目前可用V3第45轮，不能证明是提交时默认。公共执行端的非法动作停车计数单独报告，不冒称历史原仿真逐位重放。\n\n图按追捕/逃跑拆开：主图只突出追捕轨迹，另给双方完整图与实际位移方向分布。原始八方向逃跑线不作为追捕策略角度的证据。保留所有成功/失败，预选地图00/AB/模型17示例，不按结果换图。这里是已看过输入的探索性扩展，不进行新独立确认或重新选择主方法。\n''')

@@ -46,7 +46,7 @@ def register(root,smoke=False):
     provenance=j.read(ROOT/'current/E系列实验输出/e45_marl_macro_audit_20261101/harl_upstream.json')
     files=[Path(__file__).resolve(),ROOT/'code/learning/e45m_author_hasac.py',
            ROOT/'code/learning/e45m_task_adapter.py',ROOT/'code/tests/test_e45m_hasac_task.py',
-           ROOT/'文档/实验协议/E45M_HASAC_TASK_PROTOCOL_20261101.md']
+           ROOT/'docs/protocols/E45M_HASAC_TASK_PROTOCOL_20261101.md']
     protected=dict(previous['source_hashes']);protected.update(previous['protected_hashes'])
     upstream=dict(provenance['source_hashes'])
     yaml_path=UPSTREAM/'harl/configs/algos_cfgs/hasac.yaml';upstream[str(yaml_path)]=j.sha(yaml_path)
@@ -73,7 +73,7 @@ def register(root,smoke=False):
     j.save(root/'experiment.json',cfg)
     import shutil
     for p in files:
-        dst=root/'source_snapshot'/p.relative_to(ROOT/'code');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+        dst=root/'source_snapshot'/repo_paths.snapshot_name(p);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
     return verify(root)
 
 

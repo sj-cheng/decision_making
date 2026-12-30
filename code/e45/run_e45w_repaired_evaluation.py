@@ -18,7 +18,7 @@ ORIGINAL_FINGERPRINT = base.environment_fingerprint
 
 
 def fingerprint():
-    paths = [Path(__file__), Path(__file__).parent/'learning/e45w_support_recovery.py']
+    paths = [Path(__file__), _CODE_DIR/'learning/e45w_support_recovery.py']
     return base.digest(dict(original=ORIGINAL_FINGERPRINT(), revision=REVISION,
                             repair_sources={str(p):base.sha(p) for p in paths}))
 

@@ -143,12 +143,12 @@ def prepare():
         formal_tasks=len(entries)*2*2*3*2,reference_tasks=len(references),online_budget_ms=200,training=False,performance_gate=False,
         primary='JOINT_PRIOR minus SINGLE_PRIOR / FACT_PRIOR for both opponents; four simultaneous 95% intervals, public-history grouped',
         cache_rule='72 paired first-root checks: overall throughput ratio in [.85,1/.85], each family [.65,1/.65]; otherwise rerun all 432 JOINT_PRIOR games in mixed batch',
-        source_hashes={str(ROOT/'code'/p):sha(ROOT/'code'/p) for p in SOURCES},protected_hashes=protected,
+        source_hashes={str(path):sha(path) for path in map(repo_paths.source_file, SOURCES)},protected_hashes=protected,
         bank_hashes={e['path']:sha(e['path']) for e in entries}|{str(OUT/'bank/manifest.json'):sha(OUT/'bank/manifest.json')},validation_entries=validation)
     save(OUT/'experiment.json',config)
-    (OUT/'PROTOCOL.md').write_bytes((ROOT/'文档/实验协议/E45E_VALUE_OFF_PROTOCOL_20261029.md').read_bytes())
+    (OUT/'PROTOCOL.md').write_bytes((ROOT/'docs/protocols/E45E_VALUE_OFF_PROTOCOL_20261029.md').read_bytes())
     for p in SOURCES:
-        target=OUT/'source_snapshot'/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/'code'/p).read_bytes())
+        target=OUT/'source_snapshot'/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(repo_paths.source_file(p).read_bytes())
     return config
 
 

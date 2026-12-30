@@ -51,7 +51,7 @@ def write(path, value):
 
 def environment_fingerprint():
     import stable_baselines3
-    files = [ROOT / "code" / name for name in (
+    files = [repo_paths.source_file(name) for name in (
         "learning/e45w_joint_env.py", "learning/e45w_joint_ppo.py",
         "run_e45w_joint_training.py", "learning/e45b_joint_network.py",
         "problems/example8.py", "corner_estimator_scenarios.py",

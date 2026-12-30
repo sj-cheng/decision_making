@@ -67,7 +67,7 @@ def register(root,smoke=False):
     protected=dict(parent['protected_hashes']);protected.update(parent['source_hashes'])
     path=ROOT/'code/learning/e45p_execution_precision.py';protected[str(path)]=j.sha(path)
     cfg['protected_hashes']=protected
-    files=[Path(__file__).resolve(),ROOT/'code/e45/audit_e45t_smoke.py',ROOT/'文档/实验协议/E45T_CRITIC_LR_PROTOCOL_20261102.md']
+    files=[Path(__file__).resolve(),ROOT/'code/e45/audit_e45t_smoke.py',ROOT/'docs/protocols/E45T_CRITIC_LR_PROTOCOL_20261102.md']
     cfg['source_hashes']={str(p):j.sha(p) for p in files}
     j.save(root/'experiment.json',cfg)
     for path in files:

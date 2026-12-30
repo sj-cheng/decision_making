@@ -17,7 +17,7 @@ import sys
 import time
 
 ROOT=Path(__file__).resolve().parents[2]
-ARCHIVE=ROOT/'current/pursuit_evasion_figures_20261107/source/git_d47d188/code'
+ARCHIVE=ROOT/'current/图表与报告/2026-11-07_追逃轨迹图册/source/git_d47d188/code'
 sys.path.insert(0,str(ARCHIVE))
 import numpy as np
 import torch

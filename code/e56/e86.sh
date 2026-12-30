@@ -19,4 +19,14 @@ if [[ ${1:-} == train ]];then
 else
  export E85_FAST_CPU=1
 fi
+if [[ ${1:-} == experiments/*.py && -f "../../$1" ]]; then
+    set -- "../../$1" "${@:2}"
+fi
+if [[ ${1:-} =~ ^e86_[[:alnum:]_]+\.py$ && -f "../../experiments/E086/$1" ]]; then
+    set -- "../../experiments/E086/$1" "${@:2}"
+fi
+if [[ ${1:-} == */e86_milestone_summary.py && -f "$1" ]]; then
+    set -- "$(realpath -- "$1")" "${@:2}"
+    cd -- "$out"
+fi
 exec taskset -c "$cpus" python -u "$@"
