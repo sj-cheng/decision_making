@@ -1,9 +1,33 @@
 """Run on primary with the E84 result tree and read-only SSH access to Titan."""
+import concurrent.futures
+import csv
+import json
 import os
 from pathlib import Path
-home=Path(__file__).resolve().parent
-os.chdir(home.parent)
-import subprocess as sp,json,glob,os,numpy as np
+import subprocess as sp
+import sys
+
+import numpy as np
+
+repo = next(p for p in Path(__file__).resolve().parents
+            if (p / "code/legacy_runs/experiment_paths.py").is_file())
+sys.path.insert(0, str(repo / "code/legacy_runs"))
+from experiment_paths import ROUNDS, output
+
+base = output("E084")
+home = base / "analysis_dec20"
+titan = Path(os.environ.get("DM_TITAN_REPO", str(repo).replace("/data2/", "/data1/", 1)))
+
+
+def peer_groups():
+    for name, methods in (("E084", ("F3", "B5", "B1", "B2", "B3", "B4", "B6", "B7")),
+                          ("E083", ("W1", "WM"))):
+        results = titan / "current" / ROUNDS[name] / "learned_hmcts32/results"
+        for method in methods:
+            for seed in (771, 772, 773):
+                yield str(results / f"{method}_{seed}")
+
+
 script='''
 import glob, json
 for g in GROUPS:
@@ -11,16 +35,20 @@ for g in GROUPS:
   v=json.load(open(f))
   print(g.split("/")[-1],v["case"],v["captures"],v["first"],v["double"])
 '''
-groups=[f"results/{g}_{s}" for g in ('F3','B5','B1','B2','B3','B4','B6','B7') for s in [771,772,773]]+[f"../../e83/learned_hmcts32/results/{g}_{s}" for g in ['W1','WM'] for s in [771,772,773]]
-r=sp.check_output(['ssh','-oBatchMode=yes','-oUserKnownHostsFile='+os.path.expanduser('~/.ssh/e80_known_hosts'),os.environ.get("DM_TITAN_HOST", "dm-titan"),'cd '+os.getcwd().replace('data2','data1')+' && python3 -'],input='GROUPS='+repr(groups)+'\n'+script,text=True)
-local=['../../e79/learned_hmcts32/results/set8_p'+str(n) for n in [0,2]]
-r+=sp.check_output(['python3','-'],input='GROUPS='+repr(local)+'\n'+script,text=True)
+groups = list(peer_groups())
+ssh = ["ssh", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
+       "-oUserKnownHostsFile=" + str(Path.home() / ".ssh/e80_known_hosts"),
+       os.environ.get("DM_TITAN_HOST", "dm-titan"), "python3 -"]
+r = sp.check_output(ssh, input="GROUPS=" + repr(groups) + "\n" + script, text=True)
+local = [str(output("E079") / "results" / f"set8_p{n}") for n in (0, 2)]
+r += sp.check_output([sys.executable, "-"], input="GROUPS=" + repr(local) + "\n" + script, text=True)
 a={}
 for line in r.splitlines():
  g,c,n,t,d=line.split()
  a.setdefault(g,{})[c]=[int(n)==2,float(t),float(d)]
 assert all(len(v)==200 and set(v)==set(a['set8_p0']) for v in a.values())
-import csv
+if set(a) != {Path(path).name for path in groups + local}:
+    raise ValueError("Missing comparison groups. Check E079, E083 and E084 result paths.")
 with open(home/'paired_cases.csv','w',encoding='utf-8-sig') as f:
  w=csv.writer(f)
  w.writerow(['method_seed','case','double_win','first_cap80','double_cap80'])
@@ -42,14 +70,14 @@ for g,h in [('B5','B3'),('B3','B1'),('F3','WM'),('F3','W1'),('F3','set8_p0'),('B
 for g in ['B5','F3','WM']:
  y=arr(g)[:,:,0].sum(0);z=arr("set8_p0")[0,:,0]
  print(g,'3/3 gains',sum((y==3)&(z==0)),'3/3 losses',sum((y==0)&(z==1)),'majority gains',sum((y>=2)&(z==0)),'majority losses',sum((y<=1)&(z==1)))
-import numpy as np,json,glob,concurrent.futures
 def read(f):
  v=json.load(open(f))
  return v["index"],v["k"],v["captures"]==2
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
- ds=[dict(((i,k),x) for i,k,x in pool.map(read,glob.glob(f+'/*_*.json'))) for f in ['../../e83/learned_hmcts32/branches','repeat0','repeat1']]
+ folders = [output("E083") / "branches", base / "repeat0", base / "repeat1"]
+ ds = [{(i, k): x for i, k, x in pool.map(read, folder.glob("*_*.json"))} for folder in folders]
 ids=sorted({i for i,k in ds[0]})
-y=np.load('../../e80/learned_hmcts32/B_train.npz')['y'][ids]
+y=np.load(output("E080") / "B_train.npz")['y'][ids]
 z=np.stack([y]+[np.array([[d[i,k] for k in range(8)] for i in ids]).reshape(-1,4,2) for d in ds]).astype(int)
 def disjoint(v):
  return (v.max(-2).min(-1)>0)&(v.sum(-1).max(-1)==1)

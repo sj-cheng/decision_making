@@ -83,7 +83,7 @@ python scripts/restore_analysis.py P03 P04 P05 --apply
 | 参数 | 恢复位置和使用条件 |
 |---|---|
 | [E081](../experiments/E081/audit/) | `learned_hmcts32/audit/`。将仓库的 `code/legacy_runs` 和 `code` 绝对路径加入 `PYTHONPATH`，工作目录为 `code/legacy_runs/`。`budget.py` 会调用规划器。 |
-| [E084](../experiments/E084/analysis_dec20/) | `learned_hmcts32/analysis_dec20/`。`audit_peer.py` 需要 Titan 连接。`check_prefix.py` 和 `ablate.py` 会执行仿真，工作目录用 `experiments/E083/`，`PYTHONPATH` 同 E081。 |
+| [E084](../experiments/E084/analysis_dec20/) | `learned_hmcts32/analysis_dec20/`。`audit_peer.py` 从本机读取 E079、E080、E083、E084，另从 Titan 的历史目录读取 E083 和 E084。可用 `DM_TITAN_REPO` 指定副机仓库绝对路径，默认将本机路径前缀 `/data2/` 换为 `/data1/`。`check_prefix.py` 和 `ablate.py` 会执行仿真，工作目录用 `experiments/E083/`，`PYTHONPATH` 同 E081。 |
 | [E086](../experiments/E086/analysis_1227/) | `extract.py` 在各机 `learned_hmcts32/` 下提取，`stats.py` 在 `analysis_1227/` 读取 `main.jsonl.gz` 和 `titan.jsonl.gz`。 |
 | [point](../experiments/E087/point/analysis_1228/) | E87 质点阶段的 `analysis_1228/`。先合并两机的提取表。`next/` 中轨迹脚本的工作目录为质点数据根目录，`summarize.py` 在 `next/` 汇总。 |
 | [P03](../experiments/E087/P03/README.md) | `parallel3/analysis/`。`audit_samples.py` 在副机 `parallel3/` 读取训练记录。`audit_execution.py`、`audit_pierson.py`、`audit_probes.py` 的工作目录为 `code/legacy_runs/`，其余从 `analysis/` 使用。 |
