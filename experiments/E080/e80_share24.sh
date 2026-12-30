@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$(realpath -- "$0")")/../../code/legacy_runs"
-T=sjc@10.106.17.237
+T="${DM_TITAN_HOST:-dm-titan}"
 D=/data1/sjc/decision_making
 local_out=$(python3 experiment_paths.py E080 --historical)
 sub=${local_out#"$(cd ../.. && pwd -P)/"}

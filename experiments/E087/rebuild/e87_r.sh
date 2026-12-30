@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../../../code/legacy_runs"
+script=${2:-}
+if [[ ${script##*/} == e87_r_speed.py || $script == */rebuild_trial/* ]]; then
+    echo 'Use experiments/E087/rebuild_trial/e87_r.sh for the two-second trial' >&2
+    exit 2
+fi
 out=$(python3 ../../experiments/E087/locations.py rebuild)
 env=dm_env_py311
 [[ $out != /data1/* ]] || env=decision-making

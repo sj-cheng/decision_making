@@ -2,6 +2,7 @@
 import json,subprocess as sp,hashlib,time,shlex,fcntl
 import numpy as np
 import sys
+import os
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -10,7 +11,7 @@ sys.path[1:1] = [str(_REPO / folder) for folder in ("code/legacy_runs", "experim
 from e80_peer import ROOT,CASES
 from e82_collect import SSH
 from e83_status import OUT,MAIN,PEER,D,seeds,moved,local_tags,remote_tags
-HOST='sjc@10.106.17.237'
+HOST=os.environ.get("DM_TITAN_HOST", "dm-titan")
 REMOTE='/data1/sjc/decision_making/'+str(OUT.relative_to(ROOT))
 
 def expected(tags):

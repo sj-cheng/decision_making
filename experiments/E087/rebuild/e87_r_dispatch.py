@@ -1,4 +1,5 @@
 """One persistent assignment ledger. Sync only closed files between machines."""
+import os
 from pathlib import Path
 from subprocess import run, SubprocessError
 import hashlib,json,time,shlex
@@ -8,7 +9,7 @@ sys.path.insert(1, str(Path(__file__).resolve().parents[3] / "experiments"))
 from E087.locations import stage
 
 OUT = stage("rebuild", historical=True)
-PEER='sjc@10.106.17.237'
+PEER=os.environ.get("DM_TITAN_HOST", "dm-titan")
 REMOTE=f'{PEER}:{str(OUT).replace("/data2/","/data1/")}'
 SSH=['ssh','-oBatchMode=yes','-oStrictHostKeyChecking=yes',f'-oUserKnownHostsFile={Path.home()}/.ssh/e80_known_hosts',
      '-oConnectTimeout=10','-oServerAliveInterval=15','-oServerAliveCountMax=2']

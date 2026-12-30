@@ -8,7 +8,7 @@ cd "$root"
 exec 9>pull.lock
 flock -n 9
 exec >>logs/pull.log 2>&1
-peer="sjc@10.106.17.237"
+peer="${DM_TITAN_HOST:-dm-titan}"
 opts=(-oBatchMode=yes -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/e80_known_hosts" -oConnectTimeout=15 -oServerAliveInterval=60 -oServerAliveCountMax=3)
 for g in A2 A4 A5 A6 A3; do
     if [[ -d $g ]]; then

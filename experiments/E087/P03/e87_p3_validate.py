@@ -19,7 +19,7 @@ import e87_ext_validation as ev
 from e87_ext_roll import ROOT,PREV,resolve,sha,read,write
 
 REMOTE=ROOT.as_posix().replace('/data2/','/data1/',1)
-HOST='sjc@10.106.17.237'
+HOST=os.environ.get("DM_TITAN_HOST", "dm-titan")
 SSH=['ssh','-oBatchMode=yes','-oStrictHostKeyChecking=yes','-oUserKnownHostsFile='+str(Path.home()/'.ssh/e80_known_hosts'),'-oConnectTimeout=8']
 ARMS=['A'+str(i) for i in range(1,7)]
 MILESTONES=(10000,30000,100000)

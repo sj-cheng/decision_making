@@ -57,8 +57,14 @@ git -C current/experiment-results rev-parse HEAD
 copy=$(mktemp -d)
 git clone --no-checkout --single-branch --branch dev_base . "$copy"
 git -C "$copy" checkout --detach 9ba62b662e6e1098e08145547bdba5b7c5b2da1e
-git -C "$copy" restore --source 1324684091a90a7353eab0b07519445a6dee13ff --worktree -- code experiments/E087/P07
+git -C "$copy" restore --source 1324684091a90a7353eab0b07519445a6dee13ff --worktree -- code experiments
 printf '%s\n' "$copy"
 ```
 
 副本出现工作区改动是预期现象。仅恢复代码后仍需在副本的 `current/` 下另行恢复清单、场景、历史对照和权重。保留旧计划和已登记的脚本摘要，新计划使用独立版本。
+
+## 双机连接配置
+
+E80、E83、E84、E85 与 E87 的可编辑双机脚本通过 `DM_TITAN_HOST` 读取 SSH 目标，未设置时使用 `dm-titan` 别名。在本机已配置该文件的终端中，先从仓库根目录运行 `source environments/local/titan.env`。新机器可在 `~/.ssh/config` 配置别名，或在此忽略文件写入 `export DM_TITAN_HOST=你的SSH别名`。按实际服务器核实远端路径和 `~/.ssh/e80_known_hosts` 的主机密钥，保留严格校验。
+
+P06 调度器及历史提交保留登记时的连接信息。恢复冻结脚本前单独检查其目标。公开发布前须另行检查待推送的整个提交范围。

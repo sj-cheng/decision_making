@@ -53,4 +53,8 @@
 
 两个主机的 tmux 会话以 e87R5 开头。主机的 queue 分发任务，双机的 collect 和 cache 采集并生成缓存。Titan 的 fit0、fit1、fit2 依次运行 R1 含 R6、R2、R5。主机 gpu 调度 R4 含 R3，eval 优先执行已就绪的模型。日志在本轮目录 logs，主机 remote_status 镜像 Titan 的训练状态。训练每 5,000 步保存恢复点，模型导出后自动纳入评测。progress.json 的 training 统计已同步的训练局数，ready_train 统计从头开始连续完成的训练局数。两者差值来自未结束的早期开局。
 
-从 Titan 补回的早期重采辅助脚本：[e87_r_speed.py](e87_r_speed.py)（教师相机快路径与缓存，保留原字节摘要）和 [e87_r_transition.sh](e87_r_transition.sh)（已重定位至当前目录）。
+## 早期两秒通信试跑
+
+[试跑启动器](../rebuild_trial/e87_r.sh)只写 `rebuild_trial` 对应的 `rebuild_v1/`。原[交接入口](e87_r_transition.sh)等待该批次的队列后调用试跑启动器。`e87_r_speed.py`、采集器、教师和地图代码均保留当时的字节。启动器临时拼回 `code/e56` 与相邻的 `solvers`，以便按 `teacher.json` 验证同一套源文件，退出后清理临时目录。执行前另行恢复原始模型、地图、排程和队列。交接会等待 tmux 并启动采集，单纯恢复文件时无需执行。
+
+正式 5 Hz 采集仍使用本目录的 [e87_r.sh](e87_r.sh) 和 `code/legacy_runs/` 下的采集模块。两批调度器的副机连接配置见[恢复说明](../../../docs/git.md)。
